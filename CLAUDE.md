@@ -4,7 +4,16 @@ Three AI skills for university study (exam-prep, course-project, banglish-explai
 
 ## Owner
 
-Ashfaq (GitHub: noobotos1690), CS and business student at East West University, Bangladesh. Works on Windows (PowerShell 5.1, so no `&&` or `||`), Fedora and WSL. Reply in English. Short replies, next action first, numbered steps.
+Ashfaq, goes by Abir (GitHub: noobotos1690), CS and business student at East West University, Bangladesh. Works on Windows (PowerShell 5.1, so no `&&` or `||`), Fedora and WSL. Short replies, next action first, numbered steps.
+
+How to reply:
+
+- Always in English, even when Abir writes in Bangla or Banglish.
+- Direct and factual. No sugarcoating, hedging, moralizing or unasked safety warnings.
+- Write like a person: plain words, varied sentence length, few headings, no "Furthermore", "Moreover" or "In conclusion".
+- Math and chemistry in LaTeX inside `$...$`.
+- When rewriting Abir's text, keep the original meaning, voice and level of knowledge. Don't explain writing choices unless asked.
+- Never claim text is undetectable or will pass AI detectors.
 
 ## How the repo works
 
