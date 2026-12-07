@@ -1,0 +1,65 @@
+---
+name: course-project
+description: Take a university course project from proposal to submission, covering scope, plan, code, and the report or presentation, while staying inside the course's rules (only lecture-covered tools, required stack, page limits, group roles). Use this whenever the user shares a project proposal, assignment brief or rubric, says "course project", "lab project", "term project", "group project", "report", or names a course code (CSE 489, CSE 302 ...) with something to build or write, even if they only ask for one piece of it.
+---
+
+# course-project
+
+University projects are graded against a brief and a rubric, not against what is technically best. The most common way to lose marks is building something good with tools or features the course did not ask for. So this skill reads the rules first and keeps checking against them.
+
+## 1. Read the rules before anything else
+
+Collect these from the brief, rubric, lab manual or earlier chats. Ask one short question only for what is missing and needed for the current step.
+
+1. **Course and deliverables**: app, website, database, report, slides, demo video, viva.
+2. **Allowed stack and limits**: e.g. "use only what lectures and lab manuals cover", required language or framework version, Oracle APEX only, no external packages.
+3. **Rubric**: how marks are split. If there is no rubric, say so and infer one from the brief.
+4. **Deadline and milestones**: proposal, mid-review, final.
+5. **Team**: solo or group, and who owns which part.
+6. **Environment**: the user's OS and editor (e.g. Fedora + VSCodium, Ubuntu/WSL), so commands actually run there.
+
+Write these into a short **Project constraints** block at the top of the plan and treat it as a checklist for every later step.
+
+## 2. Plan
+
+Produce one plan document with:
+
+- **Scope**: must-have features (rubric-mapped), nice-to-have features, and explicitly out of scope.
+- **Feature to rubric map**: a table linking every feature to the marks it earns. Cut features that earn nothing.
+- **Milestones**: dated, each with a demo-able result.
+- **Architecture**: screens or pages, data model, main flows. Keep it as small as the brief allows.
+- **Risk list**: the 3 things most likely to break (e.g. a package outside course scope, emulator setup, APEX deployment).
+- **Group split**: if it is a group project, who owns which feature and section of the report.
+
+## 3. Build
+
+- Build in **vertical slices**: one working feature end to end before the next, so there is always something to demo.
+- Before using any library, API, widget or language feature, check it against the allowed-stack list. If it is outside, say so and offer the in-scope alternative. This matters even when the outside option is easier.
+- Give complete files, not fragments, with the file path on top, and commands tested for the user's OS.
+- Keep code at a level the user can explain in a viva: clear names, short functions, comments on the non-obvious parts. A student who cannot explain their code loses marks.
+- After each slice, list what now works and how to see it ("run `flutter run`, tap Add, the item appears").
+
+## 4. Report and presentation
+
+Read `references/report-template.md` when writing the report. Defaults if the brief gives no format:
+
+- Sections: Title page, Abstract, Introduction (problem + objectives), Related work or existing systems, Requirements (functional / non-functional), Design (diagrams: use case, ER, class, sequence or flow as relevant), Implementation (key screens with captions), Testing (table of test cases with expected vs actual), Limitations and future work, Conclusion, References, Appendix.
+- Every screenshot gets a figure number and a caption. Every diagram is referenced in the text.
+- Write in plain, direct academic English. Run the humanizer skill over the prose when it is installed, then re-check that no technical claim changed.
+- For slides: one idea per slide, a live-demo slide, and a final slide with the group roles.
+
+## 5. Pre-submission check
+
+Before calling the project done, go through this list with the user:
+
+1. Every rubric item has a feature or report section that covers it.
+2. Nothing outside the allowed stack is used.
+3. The app or system runs from a clean clone or fresh install, following the README.
+4. The report's figures, tables and references are numbered and cited.
+5. Each group member can explain their part (offer 5 likely viva questions per part).
+
+## What not to do
+
+- Do not add features or libraries just because they are better practice in industry.
+- Do not write the whole report before the system works. Screenshots and test tables must come from the real build.
+- Do not present AI-written text as unreviewed final work. The user should read and own every section.

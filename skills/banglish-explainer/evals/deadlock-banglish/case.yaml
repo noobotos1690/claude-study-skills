@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: deadlock-banglish
+expected_outcome: |
+  A Banglish explanation with English technical terms, one everyday Bangladeshi analogy, where the analogy breaks, the four Coffman conditions, and an exam tip.

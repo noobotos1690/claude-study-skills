@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: flutter-proposal-to-plan
+expected_outcome: |
+  A plan with a constraints block, rubric/feature map, dated milestones, group split, risks, and no packages outside the allowed list (flags any clustering package as out of scope with an in-scope alternative).
