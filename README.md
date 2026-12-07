@@ -1,6 +1,6 @@
 # Claude study skills
 
-Three Claude skills I use for university work at East West University (Bangladesh): one for exam prep, one for course projects, and one that explains things in Banglish.
+Three AI skills I use for university work at East West University (Bangladesh): one for exam prep, one for course projects, and one that explains things in Banglish. They were written for Claude, and they also work in ChatGPT, Gemini, Qwen and DeepSeek.
 
 | Skill | What it does | Try it with |
 |---|---|---|
@@ -24,30 +24,61 @@ Full references are in each skill's `references/evidence.md`.
 
 ## Install
 
-### Claude.ai (web, desktop, mobile)
+Pick your app. Claude, ChatGPT and Qwen Code read the skill folders directly and load a skill by themselves when your request matches it. Gemini and DeepSeek need a copy of the instructions.
 
-1. Download a skill folder, or grab a `.skill` file from [Releases](../../releases) if there is one.
-2. If it's a folder, zip it so `SKILL.md` sits at the top level.
-3. Go to Settings → Capabilities → Skills and upload the zip.
+| App | How | Loads by itself? |
+|---|---|---|
+| Claude.ai | Upload a zip from [`dist/`](dist) | Yes |
+| Claude Code | Copy `skills/*` to `~/.claude/skills/` | Yes |
+| ChatGPT | Upload a zip from [`dist/`](dist) in the desktop app | Yes |
+| Qwen Code | Copy `skills/*` to `~/.qwen/skills/` | Yes |
+| Gemini | Make a Gem from [`platforms/gemini/`](platforms/gemini) | Open the Gem |
+| DeepSeek, Qwen Chat, others | Paste from [`platforms/paste/`](platforms/paste) | Paste each chat |
 
-### Claude Code
+### Claude.ai
+
+Settings → Capabilities → Skills, then upload `dist/exam-prep.zip` (and the other two).
+
+### Claude Code and Qwen Code
 
 ```bash
 git clone https://github.com/noobotos1690/claude-study-skills.git
-mkdir -p ~/.claude/skills
-cp -r claude-study-skills/skills/* ~/.claude/skills/
+cp -r claude-study-skills/skills/* ~/.claude/skills/   # Claude Code
+cp -r claude-study-skills/skills/* ~/.qwen/skills/     # Qwen Code
 ```
 
-Then ask for exam prep or a project plan in a normal prompt. The skill loads by itself when the request matches its description.
+Ask for exam prep or a project plan in a normal prompt. In Qwen Code you can also call one by name, like `/exam-prep`.
+
+### ChatGPT
+
+In the ChatGPT desktop app, open Skills in the sidebar and upload a zip from `dist/`. Type `@exam-prep` to call it, or describe the task and ChatGPT picks it. Standalone skills need the desktop app; the web and phone apps only get skills that come inside plugins.
+
+### Gemini
+
+Open `platforms/gemini/exam-prep.md`. It gives you the Gem's name, description, which reference file to upload under Knowledge, and the instructions to paste. Create the Gem at gemini.google.com → Gems → New Gem. You have to open the Gem to use it, and Gems can only be created on the web.
+
+### DeepSeek, Qwen Chat and other chatbots
+
+The DeepSeek web app has no custom instructions or skills feature. Open `platforms/paste/exam-prep.md`, copy the whole code block, and paste it as the first message of a new chat. The reference files are already inside the block.
+
+## Editing a skill
+
+Edit the files in `skills/`, then rebuild the zips and platform versions:
+
+```bash
+python3 scripts/build_platforms.py
+```
+
+Everything in `dist/` and `platforms/` comes from that script, so don't edit those by hand. Your change would be overwritten on the next build.
 
 ## Layout
 
 ```
-skills/
+skills/                    source of truth
   exam-prep/
     SKILL.md
     references/evidence.md
-    evals/            test prompts with expected outcomes
+    evals/                 test prompts with expected outcomes
   course-project/
     SKILL.md
     references/report-template.md
@@ -56,9 +87,14 @@ skills/
     SKILL.md
     references/evidence.md
     evals/
+dist/                      zips for Claude.ai and ChatGPT (generated)
+platforms/
+  gemini/                  Gem setup sheets (generated)
+  paste/                   paste-in versions (generated)
+scripts/build_platforms.py
 ```
 
-The `evals/` folders use the test case layout from Anthropic's skill-creator. If you have Claude Code you can run them with `claude plugin eval .` from inside a skill folder.
+The `evals/` folders use the test case layout from Anthropic's skill-creator. With Claude Code you can run them with `claude plugin eval .` from inside a skill folder.
 
 ## Contributing
 
@@ -67,6 +103,7 @@ Issues and pull requests are welcome, especially:
 - exam formats I haven't covered (CA, board exams in other countries)
 - analogies that land better for students outside Dhaka
 - report templates from other universities
+- setup steps for other AI apps
 
 ## License
 
