@@ -41,10 +41,22 @@ Settings → Capabilities → Skills, then upload `dist/exam-prep.zip` (and the 
 
 ### Claude Code and Qwen Code
 
+Linux and macOS:
+
 ```bash
 git clone https://github.com/noobotos1690/claude-study-skills.git
+mkdir -p ~/.claude/skills ~/.qwen/skills
 cp -r claude-study-skills/skills/* ~/.claude/skills/   # Claude Code
 cp -r claude-study-skills/skills/* ~/.qwen/skills/     # Qwen Code
+```
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/noobotos1690/claude-study-skills.git
+New-Item -ItemType Directory -Force "$HOME\.claude\skills", "$HOME\.qwen\skills" | Out-Null
+Copy-Item -Recurse -Force claude-study-skills\skills\* "$HOME\.claude\skills\"   # Claude Code
+Copy-Item -Recurse -Force claude-study-skills\skills\* "$HOME\.qwen\skills\"     # Qwen Code
 ```
 
 Ask for exam prep or a project plan in a normal prompt. In Qwen Code you can also call one by name, like `/exam-prep`.
@@ -66,7 +78,11 @@ The DeepSeek web app has no custom instructions or skills feature. Open `platfor
 Edit the files in `skills/`, then rebuild the zips and platform versions:
 
 ```bash
-python3 scripts/build_platforms.py
+python3 scripts/build_platforms.py   # Linux and macOS
+```
+
+```powershell
+python scripts/build_platforms.py    # Windows PowerShell
 ```
 
 Everything in `dist/` and `platforms/` comes from that script, so don't edit those by hand. Your change would be overwritten on the next build.
