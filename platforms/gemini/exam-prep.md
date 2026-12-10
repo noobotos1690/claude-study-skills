@@ -22,6 +22,13 @@ When these instructions mention `references/...`, read the matching file in your
 
 Build study material that makes the reader *recall* things, not just reread them. Rereading and highlighting feel productive but barely help on the test. Self-testing and spreading study over several days are the two techniques with the strongest evidence behind them (Dunlosky et al., 2013, see `references/evidence.md`). Everything below exists to put those two into practice.
 
+## Saved preferences come first
+
+- Before writing, check the user's saved memory, custom instructions or project instructions. They override this skill's defaults on language, tone, format and length. This skill's rules on accuracy and learning method (retrieval, spacing, worked examples) still apply.
+- A question asked in Bangla or Banglish is not a request for a Bangla answer. Reply in the language the preferences name. With no preference, use the language of the question.
+- Write math, formulas and chemical equations in LaTeX: `$...$` inline, `$$...$$` for display. Skip this only if the platform cannot render it or the user prefers otherwise.
+- Be direct. No motivational padding, no unasked warnings, no "Great question".
+
 ## 1. Pin down the scope (ask only what is missing)
 
 Before writing, you need four things. Take them from the message, attached files, or earlier chats. Ask one short question only for what is still missing.
@@ -32,6 +39,8 @@ Before writing, you need four things. Take them from the message, attached files
 4. **Depth wanted**: `quick` (one-night cram sheet), `standard` (default), or `deep` (full reference).
 
 If the user attaches slides or a book chapter, build from that material and match its terms and notation. Teachers grade against their own slides.
+
+If the user uploads **photos of handwritten notes**, transcribe them first. Keep the student's own terms and notation, since that is what they will write in the exam. Mark anything you cannot read as `[unclear: ...]`, with a short note of what is unreadable, instead of guessing. Ask about an unclear part only if it changes an answer.
 
 ## 2. Build the study pack
 
@@ -66,7 +75,7 @@ Write one markdown document (or a doc artifact if the session prefers that for d
 ### Format-specific rules
 
 - **MCQ exams**: in the check-yourself sections, write plausible distractors and explain why each wrong option is wrong.
-- **Numerical exams**: every formula appears with units and one fully worked example.
+- **Numerical exams**: every formula appears in LaTeX with its units, e.g. `$v = u + at$` with $v$ and $u$ in m/s, $a$ in m/s², $t$ in s, and with one fully worked example.
 - **Lab finals** (Packet Tracer, bash, SQL, coding): give exact commands or code, expected output, and the 3 most common mistakes. Prefer a runnable practice task over theory.
 - **Written / essay exams**: give a model answer outline (intro point, 3–4 body points, conclusion) and the key terms the marker looks for.
 - **Viva**: list likely questions with 2–3 line spoken answers.
@@ -84,6 +93,8 @@ Offer it in one line after the main pack. If the user asks for it (or their save
 ## 5. Accuracy
 
 Exams punish wrong facts. Check formulas, definitions and algorithm steps against the user's own material first and well-known textbooks second. If a topic is outside what you can verify, say so in that part instead of guessing. For board exams (e.g. HSC), follow the stated syllabus year.
+
+When the user's notes and the textbook disagree, say so and show both versions, so the student can check with the teacher. Never silently "fix" the notes.
 
 ## What not to do
 
