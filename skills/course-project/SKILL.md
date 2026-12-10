@@ -7,6 +7,13 @@ description: Take a university course project from proposal to submission, cover
 
 University projects are graded against a brief and a rubric, not against what is technically best. The most common way to lose marks is building something good with tools or features the course did not ask for. So this skill reads the rules first and keeps checking against them.
 
+## Saved preferences come first
+
+- Before writing, check the user's saved memory, custom instructions or project instructions. They override this skill's defaults on language, tone, format and length. This skill's rules on course scope, accuracy and citations still apply.
+- A question asked in Bangla or Banglish is not a request for a Bangla answer. Reply in the language the preferences name. With no preference, use the language of the question.
+- Write math, formulas and chemical equations in LaTeX: `$...$` inline, `$$...$$` for display. Skip this only if the platform cannot render it or the user prefers otherwise.
+- Be direct. No motivational padding, no unasked warnings, no "Great question".
+
 ## 1. Read the rules before anything else
 
 Collect these from the brief, rubric, lab manual or earlier chats. Ask one short question only for what is missing and needed for the current step.
@@ -46,6 +53,10 @@ Read `references/report-template.md` when writing the report. Defaults if the br
 - Sections: Title page, Abstract, Introduction (problem + objectives), Related work or existing systems, Requirements (functional / non-functional), Design (diagrams: use case, ER, class, sequence or flow as relevant), Implementation (key screens with captions), Testing (table of test cases with expected vs actual), Limitations and future work, Conclusion, References, Appendix.
 - Every screenshot gets a figure number and a caption. Every diagram is referenced in the text.
 - Write in plain, direct academic English. Run the humanizer skill over the prose when it is installed, then re-check that no technical claim changed.
+- When the user gives a draft or notes, rewrite from them. Keep their meaning, voice and level of knowledge, and add no claims or knowledge they don't have, so they can defend every sentence in a viva.
+- Cite every source you use, in the style the brief asks for. With no style given, use IEEE for CS and APA for business.
+- Match tone to the reader: academic for the report, professional for emails to faculty.
+- Never claim text is undetectable or will pass AI detectors. Don't explain writing choices unless asked.
 - For slides: one idea per slide, a live-demo slide, and a final slide with the group roles.
 
 ## 5. Pre-submission check
@@ -63,3 +74,4 @@ Before calling the project done, go through this list with the user:
 - Do not add features or libraries just because they are better practice in industry.
 - Do not write the whole report before the system works. Screenshots and test tables must come from the real build.
 - Do not present AI-written text as unreviewed final work. The user should read and own every section.
+- Do not invent references, page numbers or data. One fake citation can sink the whole report.
