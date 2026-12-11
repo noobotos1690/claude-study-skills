@@ -19,9 +19,11 @@ Standard library only, plus pypdf for .pdf files.
 """
 import argparse
 import html
+import posixpath
 import re
 import sys
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 DASHES = "‐‑‒–—―-"
@@ -42,11 +44,18 @@ SKIP_SPANS = re.compile(
     r"https?://\S+|www\.\S+|\b10\.\d{4,9}/\S+|\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 )
 REFERENCES_HEADING = re.compile(
-    r"^\s*(?:\d+(?:\.\d+)*\.?\s*)?(references|reference list|bibliography|works cited|sources)\s*:?\s*$",
+    r"^\s*(?:\d+(?:\.\d+)*\.?\s*)?(references|reference list|bibliography|works cited|sources)"
+    r"(?:\s*\(?\s*(?:continued|cont\.?)\s*\)?)?\s*:?\s*$",  # "References (continued)" on a second slide
     re.I | re.M,
 )
 # A section that ends the skipped references part when it follows it.
-AFTER_REFERENCES = re.compile(r"^\s*(?:appendix|appendices|annex|annexure|glossary)\b.{0,80}$", re.I)
+# Only standalone headings count: "Appendix A", "Appendix 2: Survey", "Glossary". A citation that starts
+# with such a word ("Glossary of Local Plant Names. Regional Press.") has a full stop and does not match.
+AFTER_REFERENCES = re.compile(
+    r"^\s*(?:(?:appendix|annex|annexure)(?:\s+(?:[A-Z]|\d+|[IVX]+))?(?:\s*:\s*[^.]{0,60}|\s+[A-Z][^.]{0,60})?"
+    r"|appendices|glossary)\s*$",
+    re.I,
+)
 SECTION_BREAK = "\f"  # put between slides, so a references slide does not hide the slides after it
 GREEK_CYRILLIC = re.compile(r"[Ͱ-ϿЀ-ӿ]")
 LATIN = re.compile(r"[A-Za-z]")
@@ -88,9 +97,11 @@ def extract(path):
                 parts = [n]
                 rels = f"ppt/slides/_rels/{n.rsplit('/', 1)[1]}.rels"
                 if rels in names:
-                    m = re.search(r'Target="\.\./notesSlides/(notesSlide\d+\.xml)"', z.read(rels).decode("utf8"))
-                    if m and f"ppt/notesSlides/{m.group(1)}" in names:
-                        parts.append(f"ppt/notesSlides/{m.group(1)}")
+                    for rel in ET.fromstring(z.read(rels)):  # XML parsing: either quote style works
+                        if rel.get("Type", "").endswith("/notesSlide") and rel.get("TargetMode") != "External":
+                            target = posixpath.normpath(posixpath.join("ppt/slides", rel.get("Target", "")))
+                            if target in names:
+                                parts.append(target)
                 blocks.append("\n".join(p for part in parts for p in _paragraphs(z.read(part).decode("utf8"), "a:p", "a:t")))
             return f"\n{SECTION_BREAK}\n".join(blocks)
     if suffix in (".xlsx", ".xlsm"):
@@ -211,6 +222,25 @@ def self_test():
     assert [k for _, k, _ in problems] == ["banned"], problems
     problems, _ = check(f"Sources\nSmith, J. 4-58.\n{SECTION_BREAK}\nSlide notes: it is crucial.")
     assert [k for _, k, _ in problems] == ["banned"], problems
+    problems, _ = check(f"References\nA, B. 1-2.\n{SECTION_BREAK}\nReferences (continued)\nC, D. pp. 10-19.\n"
+                        f"{SECTION_BREAK}\nThank you, it is crucial.")
+    assert [k for _, k, _ in problems] == ["banned"], problems
+    problems, _ = check("References\nGlossary of Local Plant Names. Regional Press, pp. 10-19.\n"
+                        "Appendix A: Survey questions\nMoreover, more.")
+    assert [k for _, k, _ in problems] == ["banned"], problems
+    # Notes are found through the slide's relationships, with either XML quote style.
+    import tempfile
+    for q in ('"', "'"):
+        deck = Path(tempfile.mkdtemp()) / "d.pptx"
+        with zipfile.ZipFile(deck, "w") as z:
+            z.writestr("ppt/slides/slide1.xml", "<p:sld><a:p><a:t>Title</a:t></a:p></p:sld>")
+            z.writestr("ppt/slides/_rels/slide1.xml.rels",
+                       f"<Relationships xmlns={q}http://schemas.openxmlformats.org/package/2006/relationships{q}>"
+                       f"<Relationship Id={q}rId2{q} Type={q}http://schemas.openxmlformats.org/officeDocument/2006/"
+                       f"relationships/notesSlide{q} Target={q}../notesSlides/notesSlide7.xml{q}/></Relationships>")
+            z.writestr("ppt/notesSlides/notesSlide7.xml", "<p:notes><a:p><a:t>Furthermore, notes.</a:t></a:p></p:notes>")
+        assert "Furthermore" in extract(deck), q
+        deck.unlink()
     print("self-test passed")
     return 0
 

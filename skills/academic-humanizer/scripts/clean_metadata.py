@@ -161,7 +161,8 @@ def clean_image_bytes(data, label):
                 if new is not None:
                     new = new[6:]  # PNG stores the TIFF data without the Exif header
                     chunk = len(new).to_bytes(4, "big") + ctype + new + zlib.crc32(ctype + new).to_bytes(4, "big")
-            elif ctype == b"iTXt" and body.startswith(b"XML:com.adobe.xmp") and XMP_LEAK.search(body):
+            elif ctype in (b"iTXt", b"zTXt", b"tEXt") and body.startswith(b"XML:com.adobe.xmp") \
+                    and XMP_LEAK.search(png_text(ctype, body)):
                 removed.append("XMP with location or serial")
                 continue
             out += chunk
@@ -176,13 +177,33 @@ def clean_image_bytes(data, label):
     return bytes(out)
 
 
+def png_text(ctype, body):
+    """Decoded text of a PNG tEXt, zTXt or iTXt chunk (compressed or not)."""
+    import zlib
+    try:
+        _, rest = body.split(b"\0", 1)
+        if ctype == b"zTXt":
+            return zlib.decompress(rest[1:])
+        if ctype == b"iTXt":
+            compressed, rest = rest[0], rest[2:]
+            _, rest = rest.split(b"\0", 1)  # language tag
+            _, rest = rest.split(b"\0", 1)  # translated keyword
+            return zlib.decompress(rest) if compressed else rest
+        return rest
+    except (ValueError, IndexError, zlib.error):
+        return body
+
+
 def image_info(data):
     from PIL import Image
     if b"c2pa" in data or b"jumb" in data:
         return "C2PA provenance present (kept)"
-    exif = Image.open(io.BytesIO(data)).getexif()
-    gps = 0x8825 in exif
-    serial = any(t in exif.get_ifd(0x8769) for t in (0xA431, 0xA435)) or 0xC62F in exif
+    img = Image.open(io.BytesIO(data))
+    exif = img.getexif()
+    xmp = img.info.get("xmp") or img.info.get("XML:com.adobe.xmp") or b""  # Pillow decompresses PNG iTXt
+    xmp = xmp.encode("utf8", "replace") if isinstance(xmp, str) else xmp
+    gps = 0x8825 in exif or b"GPS" in xmp
+    serial = any(t in exif.get_ifd(0x8769) for t in (0xA431, 0xA435)) or 0xC62F in exif or b"SerialNumber" in xmp
     return f"GPS: {'present' if gps else 'none'}, camera serial: {'present' if serial else 'none'}"
 
 
@@ -472,21 +493,32 @@ def replace_braced(text, command, value):
     m = re.search(rf"\\{command}\s*(\[[^\]]*\])?\s*\{{", text)
     if not m:
         return text, False
-    return text[:m.start()] + f"\\{command}{{{value}}}" + text[braced_end(text, m.end() - 1):], True
+    end = braced_end(text, m.end() - 1)
+    if end is None:
+        notes.append(f"\\{command} has an unclosed brace; left unchanged, set it by hand")
+        return text, True  # found, so nothing is inserted twice
+    return text[:m.start()] + f"\\{command}{{{value}}}" + text[end:], True
 
 
 def braced_end(text, i):
-    """Index just after the brace group that opens at text[i] == "{", skipping escaped braces."""
+    """Index just after the brace group that opens at text[i] == "{", or None if it never closes.
+    Escaped braces and % comments (to the end of the line) are skipped, as TeX does."""
     depth = 0
     while i < len(text):
         if text[i] == "\\":
             i += 2
             continue
+        if text[i] == "%":
+            nl = text.find("\n", i)
+            if nl == -1:
+                return None
+            i = nl + 1
+            continue
         depth += {"{": 1, "}": -1}.get(text[i], 0)
         i += 1
         if depth == 0:
             return i
-    return i
+    return None
 
 
 def replace_key(text, key, value):
@@ -497,6 +529,9 @@ def replace_key(text, key, value):
     i = m.end()
     if i < len(text) and text[i] == "{":
         end = braced_end(text, i)
+        if end is None:
+            notes.append(f"{key} has an unclosed brace; left unchanged, set it by hand")
+            return text, True
     else:
         end = re.compile(r"[,}\n]").search(text, i)
         end = end.start() if end else len(text)
@@ -707,6 +742,14 @@ def self_test():
     px = Image.open(png).tobytes()
     main([str(png), "--author", "Test Student"])
     assert image_info(png.read_bytes()).startswith("GPS: none") and Image.open(png).tobytes() == px
+    # GPS in compressed XMP (iTXt with zlib) is found and removed too.
+    from PIL import PngImagePlugin
+    meta = PngImagePlugin.PngInfo()
+    meta.add_itxt("XML:com.adobe.xmp", "<x:xmpmeta><exif:GPSLatitude>23,48N</exif:GPSLatitude></x:xmpmeta>", zip=True)
+    Image.new("RGB", (4, 4), "red").save(png, "PNG", pnginfo=meta)
+    assert image_info(png.read_bytes()).startswith("GPS: present"), image_info(png.read_bytes())
+    main([str(png), "--author", "Test Student"])
+    assert image_info(png.read_bytes()).startswith("GPS: none") and Image.open(png).tobytes() == px
     assert info["core.created"].startswith(str(NOW.year)), info
 
     # A PDF with a script producer.
@@ -734,6 +777,16 @@ def self_test():
     tx = show_tex(t)
     assert tx["title"] == "Essay \\& Notes" and tx["author"] == "Test Student" and tx["pdfauthor"] == "Test Student", tx
     assert "\\hypersetup{pdftitle={Essay \\& Notes}, pdfsubject={x, y}}" in t.read_text(encoding="utf8"), t.read_text(encoding="utf8")
+    # A brace inside a % comment is not syntax; an unclosed group leaves the file unchanged.
+    t.write_text("\\usepackage[pdftitle={Lab report% {old subtitle\n},colorlinks=true]{hyperref}\n"
+                 "\\begin{document}\nBody\n\\end{document}\n", encoding="utf8")
+    main([str(t), "--author", "Test Student", "--title", "Essay"])
+    tex = t.read_text(encoding="utf8")
+    assert "pdftitle={Essay},colorlinks=true]{hyperref}" in tex and "Body\n\\end{document}" in tex, tex
+    broken = "\\usepackage{hyperref}\n\\hypersetup{pdftitle={Lab {draft, colorlinks}\n\\begin{document}\nBody\n\\end{document}\n"
+    t.write_text(broken, encoding="utf8")
+    main([str(t), "--author", "Test Student", "--title", "Essay"])
+    assert "Body\n\\end{document}" in t.read_text(encoding="utf8") and "pdftitle={Lab" in t.read_text(encoding="utf8")
     m = tmp / "e.md"
     m.write_text("---\ntitle: old\n  continued\nauthor: x\n---\nBody\n", encoding="utf8")
     main([str(m), "--author", "Test Student", "--title", 'The Meaning of "Home"'])
