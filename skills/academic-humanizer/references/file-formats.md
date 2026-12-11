@@ -31,15 +31,21 @@ for t, table in enumerate(doc.tables):
 
 A `.doc` must be converted first: open it in Word and save as .docx, or run `soffice --headless --convert-to docx file.doc`.
 
-**Edit.** Change paragraph text in place so the paragraph keeps its style. Put the new text in the first run and empty the others (inline bold or italic inside that paragraph is lost, so check for it first and rebuild those runs if it matters):
+**Edit.** Change paragraph text in place so the paragraph keeps its style. Put the new text in the first plain text run and empty the other plain text runs. Runs that hold an inline picture, chart, field (page number, cross reference) or object are left alone, because `run.text = ...` would delete them. Inline bold or italic inside the paragraph is lost, so check for it first and rebuild those runs if it matters:
 
 ```python
+KEEP = ("drawing", "pict", "object", "fldChar", "instrText", "footnoteReference", "endnoteReference")
+
+def is_plain(run):
+    return not any(child.tag.split("}")[-1] in KEEP for child in run._r)
+
 def set_text(p, text):
-    if not p.runs:
+    plain = [r for r in p.runs if is_plain(r)]
+    if not plain:
         p.add_run(text)
         return
-    p.runs[0].text = text
-    for r in p.runs[1:]:
+    plain[0].text = text
+    for r in plain[1:]:
         r.text = ""
 ```
 
@@ -126,7 +132,7 @@ with pdfplumber.open(path) as pdf:
 **Edit.** A PDF cannot be rewritten in place reliably. In order of preference:
 
 1. Ask whether the user has the source (.docx, .pptx, .tex). If yes, edit that and export to PDF from its own app.
-2. Otherwise rebuild: recreate the document as a .docx with the same headings, paragraphs, tables and images (extract images with `pypdf`: `for img in page.images: open(img.name, "wb").write(img.data)`), apply the default Word format, then export to PDF with Word or LibreOffice (below). Say in the report that the layout was rebuilt.
+2. Otherwise rebuild: recreate the document as a .docx with the same headings, paragraphs, tables and images (extract images with `pypdf`, giving each a unique name because two pages can reuse the same image name: `for n, page in enumerate(reader.pages, 1): for k, img in enumerate(page.images, 1): open(f"p{n}_img{k}{Path(img.name).suffix}", "wb").write(img.data)`, and place each one back on its page), apply the default Word format, then export to PDF with Word or LibreOffice (below). Say in the report that the layout was rebuilt.
 
 **Metadata.** `scripts/clean_metadata.py` uses `pikepdf` to set the Info dictionary and XMP together.
 

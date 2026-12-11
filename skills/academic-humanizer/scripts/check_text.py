@@ -45,6 +45,9 @@ REFERENCES_HEADING = re.compile(
     r"^\s*(?:\d+(?:\.\d+)*\.?\s*)?(references|reference list|bibliography|works cited|sources)\s*:?\s*$",
     re.I | re.M,
 )
+# A section that ends the skipped references part when it follows it.
+AFTER_REFERENCES = re.compile(r"^\s*(?:appendix|appendices|annex|annexure|glossary)\b.{0,80}$", re.I)
+SECTION_BREAK = "\f"  # put between slides, so a references slide does not hide the slides after it
 GREEK_CYRILLIC = re.compile(r"[Ͱ-ϿЀ-ӿ]")
 LATIN = re.compile(r"[A-Za-z]")
 PLACEHOLDER = "[__]"
@@ -78,9 +81,18 @@ def extract(path):
         with zipfile.ZipFile(path) as z:
             def num(n):
                 return int(re.search(r"(\d+)\.xml$", n).group(1))
-            slides = sorted((n for n in z.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", n)), key=num)
-            notes = sorted((n for n in z.namelist() if re.match(r"ppt/notesSlides/notesSlide\d+\.xml$", n)), key=num)
-            return "\n".join(p for n in slides + notes for p in _paragraphs(z.read(n).decode("utf8"), "a:p", "a:t"))
+            names = z.namelist()
+            slides = sorted((n for n in names if re.match(r"ppt/slides/slide\d+\.xml$", n)), key=num)
+            blocks = []
+            for n in slides:  # each slide followed by its own notes, then a section break
+                parts = [n]
+                rels = f"ppt/slides/_rels/{n.rsplit('/', 1)[1]}.rels"
+                if rels in names:
+                    m = re.search(r'Target="\.\./notesSlides/(notesSlide\d+\.xml)"', z.read(rels).decode("utf8"))
+                    if m and f"ppt/notesSlides/{m.group(1)}" in names:
+                        parts.append(f"ppt/notesSlides/{m.group(1)}")
+                blocks.append("\n".join(p for part in parts for p in _paragraphs(z.read(part).decode("utf8"), "a:p", "a:t")))
+            return f"\n{SECTION_BREAK}\n".join(blocks)
     if suffix in (".xlsx", ".xlsm"):
         with zipfile.ZipFile(path) as z:
             parts = []
@@ -126,9 +138,16 @@ def docx_unhighlighted_placeholders(path):
 def check(text, allow=(), check_references=False):
     """Return (problems, placeholder_count). Each problem is (line_no, kind, snippet)."""
     if not check_references:
-        m = REFERENCES_HEADING.search(text)
-        if m:
-            text = text[:m.start()]
+        # Blank out only the references section: it ends at an appendix-like heading or a slide break.
+        lines, skipping = text.split("\n"), False
+        for i, line in enumerate(lines):
+            if REFERENCES_HEADING.match(line):
+                skipping = True
+            elif skipping and (line == SECTION_BREAK or AFTER_REFERENCES.match(line)):
+                skipping = False
+            if skipping:
+                lines[i] = ""
+        text = "\n".join(lines)
     problems = []
     banned = re.compile(r"\b(?:" + "|".join(BANNED) + r")\b", re.I)
     for no, line in enumerate(text.splitlines(), 1):
@@ -187,6 +206,11 @@ def self_test():
     assert problems == [], problems
     problems, _ = check(good, check_references=True)
     assert any(k.startswith("dash") for _, k, _ in problems)
+    # Only the references section is skipped: an appendix or a later slide after it is still checked.
+    problems, _ = check("Intro.\nReferences\nSmith, J. 4-58.\nAppendix A\nFurthermore, more data.")
+    assert [k for _, k, _ in problems] == ["banned"], problems
+    problems, _ = check(f"Sources\nSmith, J. 4-58.\n{SECTION_BREAK}\nSlide notes: it is crucial.")
+    assert [k for _, k, _ in problems] == ["banned"], problems
     print("self-test passed")
     return 0
 

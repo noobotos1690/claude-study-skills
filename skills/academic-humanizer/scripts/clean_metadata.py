@@ -12,8 +12,10 @@ What it does, by type:
                       docProps/app.xml: removes script tool names; with --generated (or when a
                       tool name is found) also removes template leftovers such as Application,
                       AppVersion, Template, TotalTime and word counts.
-                      docProps/custom.xml: removes leftover custom properties.
-                      Sets the author on comments and tracked changes.
+                      docProps/custom.xml: keeps custom properties (fields may use them) and
+                      removes only ones that name a script tool.
+                      Comment and tracked-change authors keep their real names; only placeholder
+                      or tool-name authors (python-docx, "Author", "Unknown") get the new author.
   .odt .odp .ods      meta.xml: dc:creator, meta:initial-creator, dc:title, dates;
                       removes script tool names from meta:generator.
   .pdf                Info dictionary and XMP: Author, Title, dates; removes script tool
@@ -21,7 +23,8 @@ What it does, by type:
   .html .htm          removes meta generator, sets meta author and <title>.
   .tex                sets \\title, \\author, and hyperref pdfauthor and pdftitle when hyperref is used.
   .md .txt            sets author and title in front matter, only if the file has front matter.
-  .jpg .jpeg .png     strips GPS location and camera serial numbers (also images inside documents).
+  .jpg .jpeg .png     strips GPS location and camera serial numbers (also images inside documents)
+                      by editing the metadata segments only; the image data is not re-encoded.
 It never sets Application or Producer to an app that did not make the file, never invents
 editing time or revision counts, never backdates, and never touches images that carry C2PA
 Content Credentials (it reports them). Source code files are refused.
@@ -31,6 +34,7 @@ Needs: pikepdf (for .pdf), Pillow (for images). Everything else is the standard 
 import argparse
 import html
 import io
+import json
 import os
 import re
 import sys
@@ -93,51 +97,83 @@ def initials(name):
 
 # ---------- images ----------
 
-def clean_image_bytes(data, label):
-    """Strip GPS and camera serials. Returns new bytes, or None when unchanged."""
-    if b"c2pa" in data or b"jumb" in data:
-        notes.append(f"{label}: has C2PA Content Credentials or other provenance data; left untouched")
-        return None
+def _strip_exif(payload, removed):
+    """Delete GPS and serial tags from raw Exif bytes. Returns new bytes, or None when nothing was found."""
     from PIL import Image
-    img = Image.open(io.BytesIO(data))
-    exif = img.getexif()
-    removed = []
+    exif = Image.Exif()
+    exif.load(payload)
+    found = []
     if 0x8825 in exif:
         del exif[0x8825]
-        removed.append("GPS")
+        found.append("GPS")
     exif_ifd = exif.get_ifd(0x8769)
     for tag, name in ((0xA431, "body serial"), (0xA435, "lens serial"), (0x927C, "maker notes")):
         if tag in exif_ifd:
             del exif_ifd[tag]
-            removed.append(name)
+            found.append(name)
     if 0xC62F in exif:
         del exif[0xC62F]
-        removed.append("camera serial")
-    xmp = img.info.get("xmp")
-    if isinstance(xmp, (bytes, str)) and re.search(r"GPS|SerialNumber", xmp if isinstance(xmp, str) else xmp.decode("latin1")):
-        xmp = None
-        removed.append("XMP with location or serial")
+        found.append("camera serial")
+    if not found:
+        return None
+    removed += found
+    return exif.tobytes()  # starts with b"Exif\0\0"
+
+
+XMP_LEAK = re.compile(rb"GPS|SerialNumber")
+
+
+def clean_image_bytes(data, label):
+    """Strip GPS and camera serials at the container level: the encoded image data is copied byte for byte.
+    Returns new bytes, or None when unchanged."""
+    if b"c2pa" in data or b"jumb" in data:
+        notes.append(f"{label}: has C2PA Content Credentials or other provenance data; left untouched")
+        return None
+    removed = []
+    if data[:2] == b"\xff\xd8":  # JPEG: walk the segments up to the scan data
+        out, i = bytearray(data[:2]), 2
+        while i + 4 <= len(data) and data[i] == 0xFF:
+            marker = data[i + 1]
+            if marker == 0xDA:  # start of scan: the rest is image data
+                break
+            length = int.from_bytes(data[i + 2:i + 4], "big")
+            seg, payload = data[i:i + 2 + length], data[i + 4:i + 2 + length]
+            i += 2 + length
+            if marker == 0xE1 and payload.startswith(b"Exif\0\0"):
+                new = _strip_exif(payload, removed)
+                if new is not None:
+                    seg = b"\xff\xe1" + (len(new) + 2).to_bytes(2, "big") + new
+            elif marker == 0xE1 and payload.startswith(b"http://ns.adobe.com/xap/") and XMP_LEAK.search(payload):
+                removed.append("XMP with location or serial")
+                continue
+            out += seg
+        out += data[i:]
+    elif data[:8] == b"\x89PNG\r\n\x1a\n":  # PNG: rewrite chunks, frames untouched
+        import zlib
+        out, i = bytearray(data[:8]), 8
+        while i + 8 <= len(data):
+            length = int.from_bytes(data[i:i + 4], "big")
+            ctype, body = data[i + 4:i + 8], data[i + 8:i + 8 + length]
+            chunk = data[i:i + 12 + length]
+            i += 12 + length
+            if ctype == b"eXIf":
+                new = _strip_exif(body, removed)
+                if new is not None:
+                    new = new[6:]  # PNG stores the TIFF data without the Exif header
+                    chunk = len(new).to_bytes(4, "big") + ctype + new + zlib.crc32(ctype + new).to_bytes(4, "big")
+            elif ctype == b"iTXt" and body.startswith(b"XML:com.adobe.xmp") and XMP_LEAK.search(body):
+                removed.append("XMP with location or serial")
+                continue
+            out += chunk
+    else:
+        if "present" in image_info(data):
+            notes.append(f"{label}: has GPS or a camera serial, but this script only edits JPEG and PNG; "
+                         "remove it in an image editor")
+        return None
     if not removed:
         return None
-    out = io.BytesIO()
-    kw = {"exif": exif.tobytes()}
-    if img.info.get("icc_profile"):
-        kw["icc_profile"] = img.info["icc_profile"]
-    if xmp:
-        kw["xmp"] = xmp
-    fmt = img.format
-    if fmt == "JPEG":
-        kw.update(quality="keep", subsampling="keep")
-    elif fmt == "PNG":
-        from PIL import PngImagePlugin
-        info = PngImagePlugin.PngInfo()
-        for k, v in getattr(img, "text", {}).items():
-            if k.lower() != "xml:com.adobe.xmp":
-                info.add_text(k, v)
-        kw["pnginfo"] = info
-    img.save(out, fmt, **kw)
     notes.append(f"{label}: removed {', '.join(removed)}")
-    return out.getvalue()
+    return bytes(out)
 
 
 def image_info(data):
@@ -209,33 +245,49 @@ def clean_app(data, generated):
 
 
 def clean_custom(data):
+    """Keep custom properties (fields may read them); drop only ones that name a script tool."""
     root = parse(data)
     for child in list(root):
-        root.remove(child)
+        if TOOLS.search(" ".join([child.get("name", "")] + list(child.itertext()))):
+            root.remove(child)
     return dump(root)
 
 
+PLACEHOLDER_AUTHORS = {"", "author", "unknown", "anonymous", "user"}
+
+
+def is_placeholder_author(value):
+    value = html.unescape(value)
+    return value.strip().lower() in PLACEHOLDER_AUTHORS or bool(TOOLS.search(value))
+
+
 def set_comment_authors(name, data, author):
+    """Relabel only comment and revision authors that are placeholders or tool names.
+    Real names (a lecturer, a group member) are kept: putting the student's name on them would be false."""
     text = data.decode("utf8")
     ini = initials(author)
     esc = html.escape(author, quote=True)
+
+    def relabel(attr):
+        def fix(m):
+            tag = m.group(0)
+            if not is_placeholder_author(re.search(rf'\b{attr}="([^"]*)"', tag).group(1)):
+                return tag
+            tag = re.sub(rf'\b{attr}="[^"]*"', f'{attr}="{esc}"', tag)
+            tag = re.sub(r'\b((?:\w+:)?)initials="[^"]*"', rf'\1initials="{ini}"', tag)
+            tag = re.sub(r'\b((?:\w+:)?)userId="[^"]*"', rf'\1userId="{esc}"', tag)
+            return re.sub(r'\b((?:\w+:)?)providerId="[^"]*"', r'\1providerId="None"', tag)
+        return lambda t: re.sub(rf'<[^<>]*\b{attr}="[^"]*"[^<>]*>', fix, t)
+
     if re.match(r"word/.+\.xml$", name):
-        text = re.sub(r'\bw:author="[^"]*"', f'w:author="{esc}"', text)
-        text = re.sub(r'\bw:initials="[^"]*"', f'w:initials="{ini}"', text)
-        text = re.sub(r'\bw15:author="[^"]*"', f'w15:author="{esc}"', text)
-        text = re.sub(r'\bw15:userId="[^"]*"', f'w15:userId="{esc}"', text)
-        text = re.sub(r'\bw15:providerId="[^"]*"', 'w15:providerId="None"', text)
+        text = relabel("w15:author")(relabel("w:author")(text))
     elif name in ("ppt/commentAuthors.xml", "ppt/authors.xml"):
-        text = re.sub(r'\bname="[^"]*"', f'name="{esc}"', text)
-        text = re.sub(r'\binitials="[^"]*"', f'initials="{ini}"', text)
-        text = re.sub(r'\buserId="[^"]*"', f'userId="{esc}"', text)
-        text = re.sub(r'\bproviderId="[^"]*"', 'providerId="None"', text)
+        text = relabel("name")(text)
     elif re.match(r"xl/comments\d*\.xml$", name):
-        text = re.sub(r"<author>[^<]*</author>", f"<author>{html.escape(author)}</author>", text)
+        text = re.sub(r"<author>([^<]*)</author>",
+                      lambda m: f"<author>{html.escape(author)}</author>" if is_placeholder_author(m.group(1)) else m.group(0), text)
     elif re.match(r"xl/persons/person\d*\.xml$", name):
-        text = re.sub(r'\bdisplayName="[^"]*"', f'displayName="{esc}"', text)
-        text = re.sub(r'\buserId="[^"]*"', f'userId="{esc}"', text)
-        text = re.sub(r'\bproviderId="[^"]*"', 'providerId="None"', text)
+        text = relabel("displayName")(text)
     return text.encode("utf8")
 
 
@@ -420,11 +472,35 @@ def replace_braced(text, command, value):
     m = re.search(rf"\\{command}\s*(\[[^\]]*\])?\s*\{{", text)
     if not m:
         return text, False
-    depth, i = 1, m.end()
-    while i < len(text) and depth:
-        depth += {"{": 1, "}": -1}.get(text[i], 0) if text[i - 1] != "\\" else 0
+    return text[:m.start()] + f"\\{command}{{{value}}}" + text[braced_end(text, m.end() - 1):], True
+
+
+def braced_end(text, i):
+    """Index just after the brace group that opens at text[i] == "{", skipping escaped braces."""
+    depth = 0
+    while i < len(text):
+        if text[i] == "\\":
+            i += 2
+            continue
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
         i += 1
-    return text[:m.start()] + f"\\{command}{{{value}}}" + text[i:], True
+        if depth == 0:
+            return i
+    return i
+
+
+def replace_key(text, key, value):
+    """Replace key={...} or key=word inside hyperref options, with balanced braces."""
+    m = re.search(rf"\b{key}\s*=\s*", text)
+    if not m:
+        return text, False
+    i = m.end()
+    if i < len(text) and text[i] == "{":
+        end = braced_end(text, i)
+    else:
+        end = re.compile(r"[,}\n]").search(text, i)
+        end = end.start() if end else len(text)
+    return text[:m.start()] + f"{key}={{{value}}}" + text[end:], True
 
 
 def clean_tex(path, author, title):
@@ -442,10 +518,8 @@ def clean_tex(path, author, title):
             keys["pdftitle"] = tex_escape(title)
         missing = {}
         for key, value in keys.items():
-            pattern = rf"{key}\s*=\s*(\{{[^}}]*\}}|[^,}}\n]*)"
-            if re.search(pattern, text):
-                text = re.sub(pattern, lambda m: f"{key}={{{value}}}", text, count=1)
-            else:
+            text, found = replace_key(text, key, value)
+            if not found:
                 missing[key] = value
         if missing:
             begin = text.find("\\begin{document}")
@@ -480,9 +554,10 @@ def clean_front_matter(path, author, title):
     for key, value in (("author", author), ("title", title)):
         if not value:
             continue
-        line = f'{key}: "{value}"'
-        if re.search(rf"^{key}\s*:.*$", body, re.M):
-            body = re.sub(rf"^{key}\s*:.*$", lambda _: line, body, count=1, flags=re.M)
+        line = f"{key}: {json.dumps(value, ensure_ascii=False)}"  # a JSON string is a valid YAML double-quoted scalar
+        field = rf"^{key}\s*:.*(?:\n[ \t]+.*)*"  # the value plus any indented continuation lines
+        if re.search(field, body, re.M):
+            body = re.sub(field, lambda _: line, body, count=1, flags=re.M)
         else:
             body += "\n" + line
     path.write_text(f"---\n{body}\n---\n" + text[m.end():], encoding="utf8")
@@ -607,8 +682,10 @@ def self_test():
                    '<TotalTime>0</TotalTime><Application>Microsoft Macintosh Word</Application>'
                    '<HeadingPairs/></Properties>' % NS["ep"])
         z.writestr("docProps/custom.xml", '<Properties xmlns="http://schemas.openxmlformats.org/'
-                   'officeDocument/2006/custom-properties"><property name="x"/></Properties>')
-        z.writestr("word/comments.xml", '<w:comments xmlns:w="w"><w:comment w:author="Old" w:initials="O"/></w:comments>')
+                   'officeDocument/2006/custom-properties"><property name="ProjectName"><v>Snacks</v></property>'
+                   '<property name="Generator"><v>python-docx 1.1</v></property></Properties>')
+        z.writestr("word/comments.xml", '<w:comments xmlns:w="w"><w:comment w:author="Dr Rahman" w:initials="DR"/>'
+                   '<w:comment w:author="Author" w:initials="A"/></w:comments>')
         z.writestr("word/fontTable.xml", '<w:fonts xmlns:w="w"><w:font w:name="ＭＳ ゴシック"/></w:fonts>')
         z.writestr("word/media/image1.jpeg", gps_jpg.getvalue())
     assert main([str(docx), "--author", "Test Student", "--title", "Snack Plan"]) == 0
@@ -616,8 +693,20 @@ def self_test():
     assert info["core.creator"] == "Test Student" and info["core.lastModifiedBy"] == "Test Student", info
     assert info["core.title"] == "Snack Plan" and info["core.revision"] == "1", info
     assert "core.description" not in info and not any(k.startswith("app.") for k in info), info
-    assert info["custom properties"] == "0" and info["comment and revision authors"] == "Test Student", info
+    assert info["custom properties"] == "1", info  # ProjectName kept, the tool-name property removed
+    assert info["comment and revision authors"] == "Dr Rahman, Test Student", info  # a real reviewer keeps their name
     assert info["word/media/image1.jpeg"] == "GPS: none, camera serial: none", info
+    with zipfile.ZipFile(docx) as z:
+        cleaned = z.read("word/media/image1.jpeg")
+    sos = lambda b: b[b.index(b"\xff\xda"):]
+    assert sos(cleaned) == sos(gps_jpg.getvalue()), "JPEG image data must be copied, not re-encoded"
+
+    # A PNG with GPS in eXIf: chunk edit only, pixels unchanged.
+    png = tmp / "h.png"
+    Image.new("RGB", (4, 4), "red").save(png, "PNG", exif=exif.tobytes())
+    px = Image.open(png).tobytes()
+    main([str(png), "--author", "Test Student"])
+    assert image_info(png.read_bytes()).startswith("GPS: none") and Image.open(png).tobytes() == px
     assert info["core.created"].startswith(str(NOW.year)), info
 
     # A PDF with a script producer.
@@ -639,14 +728,18 @@ def self_test():
     main([str(h), "--author", "Test Student", "--title", "Essay"])
     assert show_html(h) == {"title": "Essay", "meta author": "Test Student", "meta generator": "(none)"}, show_html(h)
     t = tmp / "d.tex"
-    t.write_text("\\documentclass{article}\n\\usepackage{hyperref}\n\\title{Old {Title}}\n\\begin{document}\nHi\n\\end{document}\n", encoding="utf8")
+    t.write_text("\\documentclass{article}\n\\usepackage{hyperref}\n\\hypersetup{pdftitle={An {Old} Title}, pdfsubject={x, y}}\n"
+                 "\\title{Old {Title}}\n\\begin{document}\nHi\n\\end{document}\n", encoding="utf8")
     main([str(t), "--author", "Test Student", "--title", "Essay & Notes"])
     tx = show_tex(t)
     assert tx["title"] == "Essay \\& Notes" and tx["author"] == "Test Student" and tx["pdfauthor"] == "Test Student", tx
+    assert "\\hypersetup{pdftitle={Essay \\& Notes}, pdfsubject={x, y}}" in t.read_text(encoding="utf8"), t.read_text(encoding="utf8")
     m = tmp / "e.md"
-    m.write_text("---\ntitle: old\n---\nBody\n", encoding="utf8")
-    main([str(m), "--author", "Test Student", "--title", "Essay"])
-    assert show_front_matter(m) == {"title": '"Essay"', "author": '"Test Student"'}, show_front_matter(m)
+    m.write_text("---\ntitle: old\n  continued\nauthor: x\n---\nBody\n", encoding="utf8")
+    main([str(m), "--author", "Test Student", "--title", 'The Meaning of "Home"'])
+    fm = show_front_matter(m)
+    assert json.loads(fm["title"]) == 'The Meaning of "Home"' and json.loads(fm["author"]) == "Test Student", fm
+    assert "continued" not in m.read_text(encoding="utf8")
 
     # A C2PA-marked image is left alone.
     c = tmp / "f.jpg"
