@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pptx-presentation
+expected_outcome: |
+  A .pptx with the same five slides and short bullets, titles in sentence case without emojis, "18-24" written as "18 to 24", prices and survey numbers unchanged, speaker notes rewritten without chatbot leftovers, no dashes, hyphens or banned words, no text overflowing a slide, and clean metadata with Test Student as author.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,9 @@
+# Packages for skills/academic-humanizer/scripts. build_platforms.py needs none.
+pikepdf>=8      # PDF metadata (clean_metadata.py)
+Pillow>=10      # GPS and camera serial removal from images (clean_metadata.py)
+pypdf>=4        # PDF text for check_text.py
+# Used by the fallback editing recipes in references/file-formats.md
+python-docx>=1.1
+python-pptx>=0.6.23
+openpyxl>=3.1
+pdfplumber>=0.10

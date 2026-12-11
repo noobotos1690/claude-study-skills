@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: report-heading-misstyled
+expected_outcome: |
+  A .docx where the sentence styled as a heading becomes body text, 9.3.3 is renumbered 9.3.2, the cut-off last sentence is completed only from facts in the report or marked with a yellow [__], ranges read "20 to 60 °C", all numbers and units are kept, there are no dashes, hyphens or banned words, and the report lists each fix.
+context:
+  scaffold_script: place-files.sh

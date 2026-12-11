@@ -42,6 +42,19 @@ def title(name: str) -> str:
     return name.replace("-", " ").title()
 
 
+def scripts_note(skill_dir: Path) -> str:
+    """Chat apps can't run a skill's scripts or edit file properties; say so where it matters."""
+    scripts = sorted(p.name for p in (skill_dir / "scripts").glob("*.py")) if (skill_dir / "scripts").is_dir() else []
+    if not scripts:
+        return ""
+    return (
+        f"Note: this chat cannot run the skill's scripts ({', '.join(scripts)}) or change file properties. "
+        "Steps that use them, such as the metadata step, need the script run on your own computer "
+        f"(`python skills/{skill_dir.name}/scripts/<script>.py`, see the README) "
+        "or the file saved from its own app (Word, PowerPoint, Excel). Give the rewritten text and say which step is left.\n\n"
+    )
+
+
 def references(skill_dir: Path):
     ref_dir = skill_dir / "references"
     return sorted(ref_dir.glob("*.md")) if ref_dir.is_dir() else []
@@ -58,7 +71,7 @@ def build_zip(skill_dir: Path):
     return out
 
 
-def build_gemini(name, meta, body, refs):
+def build_gemini(name, meta, body, refs, note=""):
     files = "\n".join(f"- `skills/{name}/references/{r.name}`" for r in refs) or "- none"
     out = PLATFORMS / "gemini" / f"{name}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -72,6 +85,7 @@ def build_gemini(name, meta, body, refs):
         + "**Instructions:** copy everything between the two lines below.\n\n"
         + "---\n\n"
         + "When these instructions mention `references/...`, read the matching file in your knowledge.\n\n"
+        + note
         + body
         + "\n\n---\n",
         encoding="utf-8",
@@ -79,7 +93,7 @@ def build_gemini(name, meta, body, refs):
     return out
 
 
-def build_paste(name, meta, body, refs):
+def build_paste(name, meta, body, refs, note=""):
     appendix = ""
     for r in refs:
         appendix += f"\n\n## Attached reference: references/{r.name}\n\n" + r.read_text(encoding="utf-8").strip()
@@ -94,6 +108,7 @@ def build_paste(name, meta, body, refs):
         + f"Follow these instructions for the rest of this chat. They define a workflow called \"{name}\".\n"
         + f"Use it when: {meta['description']}\n"
         + "Reply \"Ready\" and wait for my first request.\n\n"
+        + note
         + body
         + appendix
         + "\n````\n",
@@ -110,7 +125,8 @@ def main():
         meta, body = split_skill(skill_dir / "SKILL.md")
         refs = references(skill_dir)
         name = meta["name"]
-        for out in (build_zip(skill_dir), build_gemini(name, meta, body, refs), build_paste(name, meta, body, refs)):
+        note = scripts_note(skill_dir)
+        for out in (build_zip(skill_dir), build_gemini(name, meta, body, refs, note), build_paste(name, meta, body, refs, note)):
             print("wrote", out.relative_to(ROOT))
 
 
