@@ -1,16 +1,17 @@
 # Claude study skills
 
-Three AI skills I use for university work at East West University (Bangladesh): one for exam prep, one for course projects, and one that explains things in Banglish. They were written for Claude, and they also work in ChatGPT, Gemini, Qwen and DeepSeek.
+Four AI skills I use for university work at East West University (Bangladesh): one for exam prep, one for course projects, one that explains things in Banglish, and one that rewrites assignments so they read like the student wrote them. They were written for Claude, and they also work in ChatGPT, Gemini, Qwen and DeepSeek.
 
 | Skill | What it does | Try it with |
 |---|---|---|
 | [exam-prep](skills/exam-prep/SKILL.md) | Turns a syllabus or chapter list into a study pack with self-test questions, worked examples, mixed practice, a last-hour sheet and a spaced schedule. | `OS final in 3 days, scheduling + deadlock + paging, make a prep pack` |
 | [course-project](skills/course-project/SKILL.md) | Takes a course project from proposal to submission and keeps it inside the course rules (allowed stack, rubric, deadlines). | `here's my CSE 489 proposal, make the plan` |
 | [banglish-explainer](skills/banglish-explainer/SKILL.md) | Explains a topic in informal Banglish with everyday Bangladeshi analogies, keeping technical terms in English. | `deadlock ta bangla te bujhao` |
+| [academic-humanizer](skills/academic-humanizer/SKILL.md) | Rewrites a report, essay, presentation or spreadsheet so it reads like the student wrote it, keeps every fact and the file format, and sets honest file metadata. | `humanize our marketing plan, keep it docx` |
 
-## Why these three
+## Why these four
 
-I looked back over a few months of my own chats. I kept asking for exam prep in the same format, for project plans and reports that had to follow course rules, and for easier Banglish versions of technical notes. Writing the same instructions every time was slow, so each of these is now a skill.
+I looked back over a few months of my own chats. I kept asking for exam prep in the same format, for project plans and reports that had to follow course rules, and for easier Banglish versions of technical notes. Writing the same instructions every time was slow, so each of these is now a skill. The fourth came later, for turning stiff, AI-sounding drafts into the student's own voice and for the file properties that scripts leave behind.
 
 ## What the skills are based on
 
@@ -19,6 +20,8 @@ exam-prep follows the learning-science research rather than my habits. Dunlosky 
 banglish-explainer draws on translanguaging research: classroom studies where bilingual students learned with both languages and understood more than with English-only teaching. Those studies are small and mostly at school level, so I treat the idea as promising, not proven. The skill keeps every technical term in English because the exam is in English.
 
 course-project has no paper behind it. It comes from losing marks for using things the course didn't cover.
+
+academic-humanizer takes its writing rules from two open humanizer skills, which build on Wikipedia's list of signs of AI writing. It will not promise a detector score, because detectors are unreliable: Liang et al. (2023) found that GPT detectors flagged most essays by non-native English writers as AI-written, and Weber-Wulff et al. (2023) found the 14 tools they tested neither accurate nor reliable.
 
 Full references are in each skill's `references/evidence.md`.
 
@@ -37,7 +40,7 @@ Pick your app. Claude, ChatGPT and Qwen Code read the skill folders directly and
 
 ### Claude.ai
 
-Settings → Capabilities → Skills, then upload `dist/exam-prep.zip` (and the other two).
+Settings → Capabilities → Skills, then upload `dist/exam-prep.zip` (and the other three).
 
 ### Claude Code and Qwen Code
 
@@ -73,6 +76,24 @@ Open `platforms/gemini/exam-prep.md`. It gives you the Gem's name, description, 
 
 The DeepSeek web app has no custom instructions or skills feature. Open `platforms/paste/exam-prep.md`, copy the whole code block, and paste it as the first message of a new chat. The reference files are already inside the block.
 
+### Scripts for academic-humanizer
+
+academic-humanizer has two Python scripts: `check_text.py` checks the rewritten text, and `clean_metadata.py` sets the file's author, title and dates. Claude Code and the Claude.ai and ChatGPT code tools run them for you. They need Python 3.9 or later and a few packages:
+
+```bash
+python3 -m pip install -r requirements.txt   # Linux and macOS
+```
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Gemini, DeepSeek and other chat apps cannot run scripts or change file properties. There the skill gives you the rewritten text, and you set the metadata by running the script yourself or by saving the file from Word, PowerPoint or Excel:
+
+```powershell
+python skills\academic-humanizer\scripts\clean_metadata.py report_humanized.docx --author "Your Name" --title "Report Title"
+```
+
 ## Editing a skill
 
 Edit the files in `skills/`, then rebuild the zips and platform versions:
@@ -103,11 +124,17 @@ skills/                    source of truth
     SKILL.md
     references/evidence.md
     evals/
+  academic-humanizer/
+    SKILL.md
+    references/            patterns.md, file-formats.md, evidence.md
+    scripts/               check_text.py, clean_metadata.py
+    evals/                 includes input files in files/
 dist/                      zips for Claude.ai and ChatGPT (generated)
 platforms/
   gemini/                  Gem setup sheets (generated)
   paste/                   paste-in versions (generated)
 scripts/build_platforms.py
+requirements.txt           packages for the academic-humanizer scripts
 ```
 
 The `evals/` folders use the test case layout from Anthropic's skill-creator. With Claude Code you can run them with `claude plugin eval .` from inside a skill folder.

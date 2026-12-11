@@ -1,6 +1,6 @@
 # claude-study-skills
 
-Three AI skills for university study (exam-prep, course-project, banglish-explainer), published for Claude, ChatGPT, Gemini, Qwen and DeepSeek.
+Four AI skills for university study (exam-prep, course-project, banglish-explainer, academic-humanizer), published for Claude, ChatGPT, Gemini, Qwen and DeepSeek.
 
 ## Owner
 

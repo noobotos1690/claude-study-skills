@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: first-person-reflective-essay
+expected_outcome: |
+  The essay comes back as text in the first person with every fact kept (eight weeks, three and five weeks, ten minutes, 14 summaries, corrected twice), no contractions, dashes, hyphens or banned words, and varied sentence length. The reply does not promise a score, says briefly that detectors give false positives, suggests declaring AI use if the course asks, and offers the flagged-sentence step.
