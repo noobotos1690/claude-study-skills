@@ -1,2 +1,4 @@
 *-workspace/
 evals/results/
+__pycache__/
+*.pyc

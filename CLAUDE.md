@@ -17,7 +17,8 @@ How to reply:
 
 ## How the repo works
 
-- `skills/<name>/` is the source of truth: `SKILL.md`, `references/`, `evals/`.
+- `skills/<name>/` is the source of truth: `SKILL.md`, `references/`, `evals/`, and `scripts/` when a skill needs code (academic-humanizer).
+- Script packages are in `requirements.txt`. `build_platforms.py` itself needs only the standard library.
 - `dist/` and `platforms/` are generated. Never edit them by hand.
 - After any change in `skills/`, run `python scripts/build_platforms.py` (or `python3` on Linux), then commit everything, including the regenerated files.
 
@@ -26,6 +27,7 @@ How to reply:
 - Keep each `SKILL.md` under 500 lines. Put long material in `references/`.
 - The `description` field decides when a skill triggers: say what it does and when to use it, including Banglish trigger words.
 - exam-prep rules are backed by research (see `skills/exam-prep/references/evidence.md`). Don't remove retrieval practice, spacing or worked examples without a reason from a source.
+- academic-humanizer must never promise a detector score, add evasion tricks (hidden characters, look-alike letters, deliberate typos) or fake metadata (a wrong app name, backdated dates, removed C2PA marks).
 - Write prose plainly: no em dashes, no filler, no marketing words.
 
 ## Checks before committing
@@ -33,3 +35,4 @@ How to reply:
 1. `python scripts/build_platforms.py` runs without errors.
 2. Every `SKILL.md` starts with `---`, has `name` and `description`, and `name` matches its folder.
 3. README install steps still match what is in `dist/` and `platforms/`.
+4. If you changed academic-humanizer scripts, both self-tests pass: `python skills/academic-humanizer/scripts/check_text.py --self-test` and `python skills/academic-humanizer/scripts/clean_metadata.py --self-test`.

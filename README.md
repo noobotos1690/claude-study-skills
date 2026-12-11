@@ -25,6 +25,10 @@ academic-humanizer takes its writing rules from two open humanizer skills, which
 
 Full references are in each skill's `references/evidence.md`.
 
+## Using academic-humanizer honestly
+
+The skill changes wording, not content. It keeps every fact, number and citation, and marks anything missing with a yellow `[__]` for you to fill in. You are still responsible for what you hand in, so check your course's rules on AI use and declare it if they ask. The skill will not promise a detector score, will not use tricks like hidden characters or look-alike letters, and will not fake file properties such as the app that made the file or the date it was created.
+
 ## Install
 
 Pick your app. Claude, ChatGPT and Qwen Code read the skill folders directly and load a skill by themselves when your request matches it. Gemini and DeepSeek need a copy of the instructions.
@@ -62,7 +66,7 @@ Copy-Item -Recurse -Force claude-study-skills\skills\* "$HOME\.claude\skills\"  
 Copy-Item -Recurse -Force claude-study-skills\skills\* "$HOME\.qwen\skills\"     # Qwen Code
 ```
 
-Ask for exam prep or a project plan in a normal prompt. In Qwen Code you can also call one by name, like `/exam-prep`.
+Ask for exam prep, a project plan or a rewrite in a normal prompt, like `humanize my report.docx, author: Your Name`. In Qwen Code you can also call one by name, like `/exam-prep`. academic-humanizer also needs its Python packages; see [Scripts for academic-humanizer](#scripts-for-academic-humanizer).
 
 ### ChatGPT
 
@@ -146,6 +150,7 @@ Issues and pull requests are welcome, especially:
 - exam formats I haven't covered (CA, board exams in other countries)
 - analogies that land better for students outside Dhaka
 - report templates from other universities
+- AI writing patterns or file types academic-humanizer misses
 - setup steps for other AI apps
 
 ## License
