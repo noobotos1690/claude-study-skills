@@ -49,7 +49,7 @@ Produce one plan document with:
 
 Read `references/report-template.md` when writing the report. Defaults if the brief gives no format:
 
-- Sections: Title page, Abstract, Introduction (problem + objectives), Related work or existing systems, Requirements (functional / non-functional), Design (diagrams: use case, ER, class, sequence or flow as relevant), Implementation (key screens with captions), Testing (table of test cases with expected vs actual), Limitations and future work, Conclusion, References, Appendix.
+- Sections: Title page, Abstract, Introduction (problem + objectives), Related work or existing systems, Requirements (functional / non-functional), Design (diagrams: use case, ER, class, sequence or flow as relevant), Implementation (key screens with captions), Testing (table of test cases: ID, description, input, expected result; add Actual Result and Status columns only when the user gives real results from the build, never empty or placeholder ones), Limitations and future work, Conclusion, References, Appendix.
 - Every screenshot gets a figure number and a caption. Every diagram is referenced in the text.
 - Write in plain, direct academic English. Run the humanizer skill over the prose when it is installed, then re-check that no technical claim changed.
 - For slides: one idea per slide, a live-demo slide, and a final slide with the group roles.
@@ -104,8 +104,10 @@ Pick the diagrams that fit: ER diagram and relational schema (database projects)
 - Short code excerpts only where they explain a design decision
 
 ## 6. Testing
-| ID | Test case | Input | Expected | Actual | Pass/Fail |
-|----|-----------|-------|----------|--------|-----------|
+| ID | Test case | Input | Expected |
+|----|-----------|-------|----------|
+
+Add `Actual` and `Pass/Fail` columns only when the user has real results from running the build. Do not fill them with "Not Tested", "Pending" or `[__]` placeholders; leave the columns out instead, and do not write that the tests were run.
 
 ## 7. Limitations and future work
 
