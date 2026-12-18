@@ -139,9 +139,11 @@ def check(text, allow=(), check_references=False):
     """Return (problems, placeholder_count). Each problem is (line_no, kind, snippet)."""
     if not check_references:
         # Blank out only the references section: it ends at an appendix-like heading or a slide break.
+        # Only the last matching heading counts: a table of contents near the top also lists "References".
         lines, skipping = text.split("\n"), False
+        starts = [i for i, line in enumerate(lines) if REFERENCES_HEADING.match(line)]
         for i, line in enumerate(lines):
-            if REFERENCES_HEADING.match(line):
+            if starts and i == starts[-1]:
                 skipping = True
             elif skipping and (line == SECTION_BREAK or AFTER_REFERENCES.match(line)):
                 skipping = False
@@ -210,6 +212,9 @@ def self_test():
     problems, _ = check("Intro.\nReferences\nSmith, J. 4-58.\nAppendix A\nFurthermore, more data.")
     assert [k for _, k, _ in problems] == ["banned"], problems
     problems, _ = check(f"Sources\nSmith, J. 4-58.\n{SECTION_BREAK}\nSlide notes: it is crucial.")
+    assert [k for _, k, _ in problems] == ["banned"], problems
+    # A "References" entry in the table of contents must not hide the body after it.
+    problems, _ = check("Table of Contents\nIntroduction\nReferences\nIntroduction\nFurthermore, text.\nReferences\nSmith, J. 4-58.")
     assert [k for _, k, _ in problems] == ["banned"], problems
     print("self-test passed")
     return 0

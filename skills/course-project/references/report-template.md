@@ -30,8 +30,10 @@ Pick the diagrams that fit: ER diagram and relational schema (database projects)
 - Short code excerpts only where they explain a design decision
 
 ## 6. Testing
-| ID | Test case | Input | Expected | Actual | Pass/Fail |
-|----|-----------|-------|----------|--------|-----------|
+| ID | Test case | Input | Expected |
+|----|-----------|-------|----------|
+
+Add `Actual` and `Pass/Fail` columns only when the user has real results from running the build. Do not fill them with "Not Tested", "Pending" or `[__]` placeholders; leave the columns out instead, and do not write that the tests were run.
 
 ## 7. Limitations and future work
 

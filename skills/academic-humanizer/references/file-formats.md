@@ -134,6 +134,8 @@ with pdfplumber.open(path) as pdf:
 1. Ask whether the user has the source (.docx, .pptx, .tex). If yes, edit that and export to PDF from its own app.
 2. Otherwise rebuild: recreate the document as a .docx with the same headings, paragraphs, tables and images (extract images with `pypdf`, giving each a unique name because two pages can reuse the same image name: `for n, page in enumerate(reader.pages, 1): for k, img in enumerate(page.images, 1): open(f"p{n}_img{k}{Path(img.name).suffix}", "wb").write(img.data)`, and place each one back on its page), apply the default Word format, then export to PDF with Word or LibreOffice (below). Say in the report that the layout was rebuilt.
 
+   Layout tips for the rebuild: put tall phone screenshots that share one figure caption side by side in a borderless two column table; put a page break after each figure caption so a caption never lands on the next page above the wrong picture; and mark table rows `w:cantSplit` (code listings too) so rows and listings do not break across pages. LibreOffice may ignore python-docx cell widths, so check the rendered tables, not the code.
+
 **Metadata.** `scripts/clean_metadata.py` uses `pikepdf` to set the Info dictionary and XMP together.
 
 ## OpenDocument (.odt, .odp, .ods)
