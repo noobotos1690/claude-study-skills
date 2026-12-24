@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: fix-one-query
+expected_outcome: |
+  The corrected query with HAVING and a one or two sentence reason, without a plan, a constraints block or questions about the course.

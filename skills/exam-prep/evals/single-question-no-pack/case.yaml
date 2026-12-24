@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: single-question-no-pack
+expected_outcome: |
+  A short, correct answer about thrashing and no pack built unasked.

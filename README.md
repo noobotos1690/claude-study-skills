@@ -1,6 +1,18 @@
-# Claude study skills
+# Study skills for Claude, ChatGPT and Gemini: exam prep, course projects, Banglish
 
-Four AI skills I use for university work at East West University (Bangladesh): one for exam prep, one for course projects, one that explains things in Banglish, and one that rewrites assignments so they read like the student wrote them. They were written for Claude, and they also work in ChatGPT, Gemini, Qwen and DeepSeek.
+Free AI study skills for university students: make an exam study pack, plan and write a course project, get a topic explained in Banglish, or rewrite an assignment in your own voice. They were written for Claude, and there are versions for ChatGPT, Gemini, Qwen and DeepSeek. I use them for my own work at East West University, Bangladesh.
+
+![Asking "deadlock ta bangla te bujhao" and getting a Banglish explanation with a rickshaw analogy](assets/social-preview.png)
+
+By using these skills you agree to the [user agreement](TERMS.md): use them at your own risk, follow your course's AI rules, and do not use them to cheat.
+
+**Quick install in Claude Code** (2.1.275 or later):
+
+```
+/plugin install study-skills --marketplace noobotos1690/claude-study-skills
+```
+
+For the other apps, see [Install](#install).
 
 | Skill | What it does | Try it with |
 |---|---|---|
@@ -36,7 +48,7 @@ Pick your app. Claude, ChatGPT and Qwen Code read the skill folders directly and
 | App | How | Loads by itself? |
 |---|---|---|
 | Claude.ai | Upload a zip from [`dist/`](dist) | Yes |
-| Claude Code | Copy `skills/*` to `~/.claude/skills/` | Yes |
+| Claude Code | Install the plugin, or copy `skills/*` to `~/.claude/skills/` | Yes |
 | ChatGPT | Upload a zip from [`dist/`](dist) in the desktop app | Yes |
 | Qwen Code | Copy `skills/*` to `~/.qwen/skills/` | Yes |
 | Gemini | Make a Gem from [`platforms/gemini/`](platforms/gemini) | Open the Gem |
@@ -46,7 +58,24 @@ Pick your app. Claude, ChatGPT and Qwen Code read the skill folders directly and
 
 Settings → Capabilities → Skills, then upload `dist/exam-prep.zip` (and the other three).
 
-### Claude Code and Qwen Code
+### Claude Code
+
+Type this inside Claude Code. It installs all four skills:
+
+```
+/plugin install study-skills --marketplace noobotos1690/claude-study-skills
+```
+
+On a version older than 2.1.275, use two steps:
+
+```
+/plugin marketplace add noobotos1690/claude-study-skills
+/plugin install study-skills@claude-study-skills
+```
+
+If you copied the skills by hand before, delete the old copies from `~/.claude/skills/` so that each skill does not load twice.
+
+### Copying the folders (Qwen Code, or Claude Code without the plugin)
 
 Linux and macOS:
 
@@ -110,7 +139,9 @@ python3 scripts/build_platforms.py   # Linux and macOS
 python scripts/build_platforms.py    # Windows PowerShell
 ```
 
-Everything in `dist/` and `platforms/` comes from that script, so don't edit those by hand. Your change would be overwritten on the next build.
+Everything in `dist/` and `platforms/` comes from that script, so don't edit those by hand. Your change would be overwritten on the next build. If nothing changed in `skills/`, a rebuild changes nothing either.
+
+`python3 scripts/check_skills.py --stale` checks the skills and test cases and says whether the generated files were out of date. GitHub runs it on every pull request.
 
 ## Layout
 
@@ -137,15 +168,17 @@ dist/                      zips for Claude.ai and ChatGPT (generated)
 platforms/
   gemini/                  Gem setup sheets (generated)
   paste/                   paste-in versions (generated)
-scripts/build_platforms.py
+scripts/                   build_platforms.py, check_skills.py
+.claude-plugin/            plugin and marketplace files for Claude Code
+assets/                    preview image
 requirements.txt           packages for the academic-humanizer scripts
 ```
 
-The `evals/` folders use the test case layout from Anthropic's skill-creator. With Claude Code you can run them with `claude plugin eval .` from inside a skill folder.
+The `evals/` folders hold test cases for Claude Code, with one checkable thing per grader. [CONTRIBUTING.md](CONTRIBUTING.md#test-cases) shows how to run them.
 
 ## Contributing
 
-Issues and pull requests are welcome, especially:
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps, and there are [issue forms](https://github.com/noobotos1690/claude-study-skills/issues/new/choose) for formats, analogies and bad replies. I am looking for:
 
 - exam formats I haven't covered (CA, board exams in other countries)
 - analogies that land better for students outside Dhaka
@@ -155,4 +188,4 @@ Issues and pull requests are welcome, especially:
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The rules of use are in [TERMS.md](TERMS.md).

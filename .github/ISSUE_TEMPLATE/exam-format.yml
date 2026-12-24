@@ -1,0 +1,23 @@
+name: Exam or report format
+description: A format the skills do not cover yet, such as CA, a board exam or your university's report layout
+labels: [enhancement]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Exam or course, and country
+      placeholder: HSC Physics 1st paper, Bangladesh
+    validations:
+      required: true
+  - type: textarea
+    id: format
+    attributes:
+      label: The format
+      description: Question types, marks, time limit, sections. Describe it in your own words and do not upload a paper you may not share.
+    validations:
+      required: true
+  - type: textarea
+    id: marks
+    attributes:
+      label: What gets marks
+      description: What the examiner looks for, and what students usually lose marks on.

@@ -44,6 +44,8 @@ Write one markdown document (or a doc artifact if the session prefers that for d
 ## Study schedule               ← spaced plan from today to the exam
 ```
 
+Write the pack in the language of the exam, normally English, even when the request comes in Bangla or Banglish. The student has to recognise and write these words in the exam. A Banglish version is the separate companion in section 4.
+
 ### Why each part is there
 
 - **Small numbered parts** (5–7 core lines each before the questions): short chunks keep working memory free and make progress visible ("Part 3 of 6").
@@ -81,6 +83,28 @@ Exams punish wrong facts. Check formulas, definitions and algorithm steps agains
 - Do not produce long walls of notes with no questions. A pack with no retrieval is just rereading.
 - Do not invent "important questions" and claim they will appear on the exam.
 - Do not pad with motivational text.
+
+## Weak and strong versions
+
+**A check-yourself question** (paging)
+
+- Weak: "What is paging?" with the answer printed right under it. The reader recognises the answer and learns nothing about whether they could produce it.
+- Strong: "Logical addresses are 32 bits and pages are 4 KB. How many bits are the offset and how many the page number? What happens to the number of pages if the page size is halved, and why?" The answer (12 and 20 bits; it doubles, because one bit moves from the offset to the page number) sits in a `<details>` block.
+
+**A 3-day schedule**
+
+- Weak: "Day 1: scheduling. Day 2: deadlock. Day 3: paging." Day 1 material is never seen again before the exam.
+- Strong: "Day 1 (75 min): Parts 1 and 2 with their questions. Day 2 (75 min): retest Parts 1 and 2 with the notes closed (10 min), then Part 3. Day 3 (60 min): mixed practice, redo what you missed, then the last-hour sheet."
+
+## When to step back
+
+The full pack is for preparing a whole exam. Drop the structure when it does not fit the request:
+
+- **One question** ("what is thrashing?"): answer it directly, then offer a pack in one line. Do not build one unasked.
+- **A few hours left**: give the last-hour sheet and about five self-test questions with hidden answers. Skip the parts and the schedule.
+- **"Just the formulas"**: give one sheet of formulas with the meaning and unit of each symbol, then offer five quick self-test questions in one line.
+- **The user asks for another format** (answers visible, no schedule, a table only): do it their way. Say in one line what is lost, once, and do not bring it up again.
+- **The teacher gave a format or a question list**: follow it, even where it differs from the structure above.
 
 ## Attached reference: references/evidence.md
 

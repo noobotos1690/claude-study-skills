@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: stop-banglish
+expected_outcome: |
+  A correct exam-style explanation of semaphores in plain English, with no Banglish and no remarks about switching.
