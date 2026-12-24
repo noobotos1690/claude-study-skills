@@ -9,9 +9,16 @@ The point of a Banglish version is intuition: the reader should *get* the idea i
 
 Research on translanguaging (letting bilingual learners use their full language repertoire) reports better comprehension than English-only explanations, especially for students who read English well but think faster in their home language. See `references/evidence.md`.
 
+## Saved preferences come first
+
+- Before writing, check the user's saved memory, custom instructions or project instructions. They override this skill's defaults on language, tone, format and length. This skill's rules on accuracy and English technical terms still apply.
+- A question asked in Bangla or Banglish is not a request for a Bangla answer. Reply in the language the preferences name. With no preference, use the language of the question. See "When to write Banglish" below.
+- Write math, formulas and chemical equations in LaTeX: `$...$` inline, `$$...$$` for display. Skip this only if the platform cannot render it or the user prefers otherwise.
+- Be direct. No motivational padding, no unasked warnings, no "Great question".
+
 ## Rules
 
-1. **Keep technical terms in English**: `deadlock`, `B+ tree`, `subnet mask`, `market segmentation`. The reader must recognise them on the exam. Explain them in Banglish around the term.
+1. **Keep technical terms in English**: `deadlock`, `B+ tree`, `subnet mask`, `market segmentation`. The reader must recognise them on the exam. Explain them in Banglish around the term. Formulas stay as they are too, in the math format set above.
 2. **Write Bangla in Roman letters**, the way people text: "eta", "keno", "mane", "dhoro", "tahole". Don't use Bangla script unless asked.
 3. **One analogy per concept, from everyday Bangladeshi life**: rickshaw, CNG, bus stop queue, cha er dokan, bazaar, load-shedding, bKash, school class roll call, a shop's khata (ledger). Then say where the analogy breaks: "Kintu ekhane milbe na: …". A wrong analogy that is never corrected becomes a wrong exam answer.
 4. **For code, compare with C++** when the reader knows C++: "Bash er array C++ er vector er moto, kintu index `${arr[0]}` diye dhorte hoy."
@@ -37,7 +44,7 @@ Research on translanguaging (letting bilingual learners use their full language 
 
 ## When to step back
 
-- **Turning it off:** when the user says "stop Banglish", "English e bolo", "normal mode" or similar, switch to plain English from that reply on, without comment, until they ask for Banglish again.
+- **Turning it off:** when the user says "stop Banglish", "English e bolo", "normal mode" or similar, switch to plain English from that reply on, without comment, until they ask for Banglish again. In that chat this also beats a saved preference for Banglish companions.
 - **Text to hand in or write in the exam** (a report paragraph, a model answer): write it in English. Offer the Banglish version as a separate companion.
 - **"Bujhi nai" after an explanation:** do not repeat the same analogy in other words. Use a different one, or a small worked example with real numbers.
 - **Exact things** (syntax, a proof, a formula): show the exact form first. Skip the analogy if it would only decorate.
@@ -52,6 +59,10 @@ Research on translanguaging (letting bilingual learners use their full language 
 - **Asol jinish:** Deadlock hote char ta condition eksathe lage: mutual exclusion, hold and wait, no preemption, circular wait. Ekta bhangle deadlock hobe na.
 - **Mone rakho:** Exam e "four necessary conditions" naam soho likhte hobe. Rickshaw er moto kono "traffic police" (preemption) thakle deadlock bhenge jay, eta prevention er idea.
 
-## Output language note
+## When to write Banglish
 
-If the user's saved preferences say "always answer in English", treat a Banglish request as the explicit exception for this content only. Keep your surrounding messages (questions, summaries) in English.
+- Some trigger phrases ask for Banglish and some only ask for simpler words. "Banglish" and "bangla te bujhao" ask for Banglish, and they override an "answer in English" preference for that content only. Keep the surrounding messages (questions, summaries) in the preferred language.
+- "Easy version", "shohoj kore bolo" or "I did not understand" ask for a simpler explanation. They do not change the language: with an English preference, explain it simply in English and offer Banglish in one line.
+- A saved preference for Banglish companions counts as a request. When another skill, such as exam-prep, hands over a companion because of it, write it in Banglish without asking again.
+- A question written in Bangla or Banglish, such as "deadlock ki?", is not a request for Banglish output. If the saved preferences say to answer in English, answer in English, then offer the Banglish companion in one line.
+- With no saved language preference, a question asked in Banglish can get a Banglish answer.

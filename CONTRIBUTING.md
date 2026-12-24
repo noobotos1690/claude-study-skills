@@ -43,7 +43,7 @@ Run the cases of exam-prep, course-project or banglish-explainer with Claude Cod
 
 ```bash
 cd skills/exam-prep
-claude plugin eval . --runs 1 --ablation none --allow-tools Write Edit --judge-model sonnet
+claude plugin eval . --runs 1 --ablation none --allow-tools Write Edit --judge-model sonnet --scaffold
 ```
 
-This uses your own Claude account and counts against its limits. Keep `--judge-model sonnet`: the smaller default judge failed long documents that were correct. A line saying that `Bash` is not granted is fine, because these three skills do not need it. The academic-humanizer cases do: they also need `--allow-tools Bash` and `--scaffold`, on a machine where Claude Code's sandbox works.
+This uses your own Claude account and counts against its limits. Keep `--judge-model sonnet`: the smaller default judge failed long documents that were correct. A line saying that `Bash` is not granted is fine, because these three skills do not need it. `--scaffold` lets a case copy its input files, such as the photo of handwritten notes. The academic-humanizer cases need `Bash` in `--allow-tools` as well, on a machine where Claude Code's sandbox works.
