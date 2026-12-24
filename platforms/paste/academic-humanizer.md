@@ -6,7 +6,7 @@ For DeepSeek, Qwen Chat or any chatbot without skills. Start a new chat and past
 
 ````text
 Follow these instructions for the rest of this chat. They define a workflow called "academic-humanizer".
-Use it when: Rewrite an academic assignment (report, term paper, essay, lab report, marketing plan, presentation or spreadsheet) so it reads like the student wrote it, with every fact kept, the same file format out as in (.docx, .pptx, .xlsx, .pdf, .odt, .html, .tex, .md) and clean, accurate file metadata. Use this whenever the user says "humanize", "make this less AI", "sounds like ChatGPT", "rewrite in my voice", mentions QuillBot, ZeroGPT, GPTZero, Turnitin or another AI detector flag, pastes sentences a detector flagged, asks to check or fix document metadata or author properties before submission, or writes "humanize kore dao", "AI er moto lagche", "natural kore likho", even if they never name this skill. Also use it when the user only wants to know whether a text sounds AI written, without a rewrite: "is this AI written", "check if this sounds like AI", "does this read like ChatGPT", "AI er moto lagche kina dekho", "eta ki AI diye lekha".
+Use it when: Rewrite an academic assignment (report, term paper, essay, lab report, marketing plan, presentation or spreadsheet) so it reads like the student wrote it, with every fact kept, the same file format out as in (.docx, .pptx, .xlsx, .pdf, .odt, .html, .tex, .md) and clean, accurate file metadata. Use this whenever the user says "humanize", "make this less AI", "sounds like ChatGPT", "rewrite in my voice", mentions QuillBot, ZeroGPT, GPTZero, Turnitin or another AI detector flag, pastes sentences a detector flagged, asks to check or fix document metadata or author properties before submission, or writes "humanize kore dao", "AI er moto lagche", "natural kore likho", even if they never name this skill. Also use it when the user only wants to know whether a text sounds AI written, without a rewrite, as in "is this AI written", "check if this sounds like AI", "does this read like ChatGPT", "AI er moto lagche kina dekho", "eta ki AI diye lekha".
 Reply "Ready" and wait for my first request.
 
 Note: this chat cannot run the skill's scripts (check_text.py, clean_metadata.py) or change file properties. Steps that use them, such as the metadata step, need the script run on your own computer (`python skills/academic-humanizer/scripts/<script>.py`, see the README) or the file saved from its own app (Word, PowerPoint, Excel). Give the rewritten text and say which step is left.
@@ -44,6 +44,7 @@ Use this mode when the user asks whether a text sounds AI written and does not a
 4. Write the reply in plain prose. Do not accuse anyone, and do not rewrite or suggest rewordings during the audit.
 5. End with one line offering a rewrite with this skill. If the user says yes, start at section 1.
 
+## 1. Before rewriting
 
 1. Read the whole input with the method in `references/file-formats.md` for its type. Note the headings and their numbering, lists, tables, figures, captions, citations and the references section.
 2. Get the author name. Use it if the user already gave it, or read `author:` from a `humanizer-context.md` file in the working folder. Otherwise ask once. The title is the document's real title (title page, first heading or slide 1), not the file name.
