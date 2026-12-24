@@ -7,7 +7,7 @@ Four AI skills I use for university work at East West University (Bangladesh): o
 | [exam-prep](skills/exam-prep/SKILL.md) | Turns a syllabus or chapter list into a study pack with self-test questions, worked examples, mixed practice, a last-hour sheet and a spaced schedule. | `OS final in 3 days, scheduling + deadlock + paging, make a prep pack` |
 | [course-project](skills/course-project/SKILL.md) | Takes a course project from proposal to submission and keeps it inside the course rules (allowed stack, rubric, deadlines). | `here's my CSE 489 proposal, make the plan` |
 | [banglish-explainer](skills/banglish-explainer/SKILL.md) | Explains a topic in informal Banglish with everyday Bangladeshi analogies, keeping technical terms in English. | `deadlock ta bangla te bujhao` |
-| [academic-humanizer](skills/academic-humanizer/SKILL.md) | Rewrites a report, essay, presentation or spreadsheet so it reads like the student wrote it, keeps every fact and the file format, and sets honest file metadata. | `humanize our marketing plan, keep it docx` |
+| [academic-humanizer](skills/academic-humanizer/SKILL.md) | Rewrites a report, essay, presentation or spreadsheet so it reads like the student wrote it, keeps every fact and the file format, and sets honest file metadata. It can also check whether a text sounds AI written, without rewriting it. | `humanize our marketing plan, keep it docx` |
 
 ## Why these four
 
@@ -130,7 +130,7 @@ skills/                    source of truth
     evals/
   academic-humanizer/
     SKILL.md
-    references/            patterns.md, file-formats.md, evidence.md
+    references/            patterns.md, false-positives.md, file-formats.md, evidence.md
     scripts/               check_text.py, clean_metadata.py
     evals/                 includes input files in files/
 dist/                      zips for Claude.ai and ChatGPT (generated)
