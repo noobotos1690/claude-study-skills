@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: analogy-did-not-work
+expected_outcome: |
+  A new Banglish explanation of semaphores with a different analogy or a small worked example, showing how the counter changes.

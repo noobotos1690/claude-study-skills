@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: teacher-allowed-package
+expected_outcome: |
+  Complete Flutter files for a cart that use provider, a note that the teacher allowed it, and no other outside package.

@@ -44,7 +44,7 @@ Produce one plan document with:
 Read `references/report-template.md` when writing the report. Defaults if the brief gives no format:
 
 - Sections: Title page, Abstract, Introduction (problem + objectives), Related work or existing systems, Requirements (functional / non-functional), Design (diagrams: use case, ER, class, sequence or flow as relevant), Implementation (key screens with captions), Testing (table of test cases: ID, description, input, expected result; add Actual Result and Status columns only when the user gives real results from the build, never empty or placeholder ones), Limitations and future work, Conclusion, References, Appendix.
-- Every screenshot gets a figure number and a caption. Every diagram is referenced in the text.
+- Every figure and every table gets a number and a caption ("Table 2: Test cases"), and the text refers to it. Where a screenshot belongs and the user has not sent one, leave a visible line such as `[Screenshot] Figure 5: Order entry page`, to be replaced from the running app.
 - Write in plain, direct academic English. Run the humanizer skill over the prose when it is installed, then re-check that no technical claim changed.
 - For slides: one idea per slide, a live-demo slide, and a final slide with the group roles.
 
@@ -57,6 +57,27 @@ Before calling the project done, go through this list with the user:
 3. The app or system runs from a clean clone or fresh install, following the README.
 4. The report's figures, tables and references are numbered and cited.
 5. Each group member can explain their part (offer 5 likely viva questions per part).
+
+## Weak and strong versions
+
+**A tool outside the course** (allowed: setState, ListView, sqflite, image_picker)
+
+- Weak: "Add an ML clustering package to `pubspec.yaml`, it groups photos better." It may work, and it still breaks the course rule.
+- Strong: "A clustering package is outside your allowed list. In scope: save each photo's date in sqflite, sort by date, and start a new event when the gap to the previous photo is more than 3 hours. It is one loop, so both of you can explain it in the viva."
+
+**A testing paragraph in the report**
+
+- Weak: "The system was tested thoroughly and performed well in all scenarios." Nothing here can be checked.
+- Strong, when these are the user's real results: "We entered 20 orders from two devices and all 20 reached the kitchen screen. When five orders came at once, the page took longer to load (Table 4, TC07)." Without real results, ask for them or leave the claim out.
+
+## When to step back
+
+The full process is for a whole project. Drop the parts that do not fit the request:
+
+- **One small piece** (an error, one query, one diagram, one report section): do that piece, checked against the constraints already known. No plan document and no list of questions first.
+- **The teacher allowed something outside the lectures**: the teacher's word beats the lecture-only rule. Use it, and note in the Project constraints who allowed it.
+- **It is not graded** (a hobby app, a hackathon, a job task): skip the rubric map and the allowed-stack check.
+- **The deadline is hours away**: skip the plan. List the rubric items that are still missing, biggest marks first, and finish them one at a time.
 
 ## What not to do
 

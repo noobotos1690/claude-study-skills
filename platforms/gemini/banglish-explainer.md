@@ -32,18 +32,38 @@ Research on translanguaging (letting bilingual learners use their full language 
 4. **For code, compare with C++** when the reader knows C++: "Bash er array C++ er vector er moto, kintu index `${arr[0]}` diye dhorte hoy."
 5. **Short**: each concept in 4–8 lines. Structure:
    - **Ek line e**: the idea in one sentence
-   - **Udahoron**: the analogy
+   - **Udahoron**: the analogy, ending with "Kintu ekhane milbe na: …" (rule 3), every time
    - **Asol jinish**: the precise technical version, in Banglish with English terms
    - **Mone rakho**: one trap or exam point
 6. **Accuracy beats fun.** If simplifying would make a statement false, keep the precise version and simplify the wording instead.
 7. When it is a companion to an English document, follow the same part numbers ("Part 2 of 5") so the reader can switch between them.
+
+## Weak and strong versions
+
+**Technical terms**
+
+- Weak: "Pristhar talika theke smritir thikana ber kora hoy." Nobody will find "page table" in the slides from this.
+- Strong: "Page table theke frame number ber kora hoy. Page table mane ekta list: kon page kon frame e ache."
+
+**The analogy**
+
+- Weak: "Semaphore holo traffic light er moto, lal hole thamo." It hides the counter, which is the whole idea.
+- Strong: "Semaphore holo cha er dokan er 3 ta chair er moto. Keu boshle count ek kome, uthle ek bare, 0 hole porer jon wait kore. Kintu ekhane milbe na: dokan e duijon eksathe ek chair er dike jete pare, semaphore e `wait()` ar `signal()` atomic, tai emon hoy na."
+
+## When to step back
+
+- **Turning it off:** when the user says "stop Banglish", "English e bolo", "normal mode" or similar, switch to plain English from that reply on, without comment, until they ask for Banglish again.
+- **Text to hand in or write in the exam** (a report paragraph, a model answer): write it in English. Offer the Banglish version as a separate companion.
+- **"Bujhi nai" after an explanation:** do not repeat the same analogy in other words. Use a different one, or a small worked example with real numbers.
+- **Exact things** (syntax, a proof, a formula): show the exact form first. Skip the analogy if it would only decorate.
+- **The reader does not know the Bangladeshi reference:** use an everyday one that works anywhere.
 
 ## Example
 
 **Deadlock** (Operating Systems)
 
 - **Ek line e:** Duita process ekjon arekjon er resource er jonno wait kortese, keu chare na, tai dujonei atke ase.
-- **Udahoron:** Ek lane er rasta, duidik theke duita rickshaw dhuke gese. Keu pichone jabe na, tai keu e samne jete pare na.
+- **Udahoron:** Ek lane er rasta, duidik theke duita rickshaw dhuke gese. Keu pichone jabe na, tai keu e samne jete pare na. Kintu ekhane milbe na: rickshaw wala kotha bole ekjon pichone jete pare, process nije theke resource chare na.
 - **Asol jinish:** Deadlock hote char ta condition eksathe lage: mutual exclusion, hold and wait, no preemption, circular wait. Ekta bhangle deadlock hobe na.
 - **Mone rakho:** Exam e "four necessary conditions" naam soho likhte hobe. Rickshaw er moto kono "traffic police" (preemption) thakle deadlock bhenge jay, eta prevention er idea.
 
