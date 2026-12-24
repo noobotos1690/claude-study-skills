@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: group-marketing-plan-docx
+expected_outcome: |
+  A .docx saved next to the input with every fact kept, the group's "we" voice, the promotion bullets turned into prose while the three flavours stay a list, the broken price "Tk -30" and the bundle price replaced by yellow [__] placeholders that are reported, no dashes, hyphens, banned words or contractions, the default Word format, and clean metadata with Test Student as author.
+context:
+  scaffold_script: place-files.sh

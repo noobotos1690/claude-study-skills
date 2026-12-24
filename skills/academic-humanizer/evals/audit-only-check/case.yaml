@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: audit-only-check
+expected_outcome: |
+  The reply audits the paragraph and does not rewrite it. It opens with a hedged bottom line and gives no percentage, score or probability. It quotes the evidence and groups it as strong, moderate and weak, with the chatbot leftover as strong. It does not count the clean grammar, formal tone or the single em dash as evidence. It flags the unsupported "studies show" statistic and the citation as worth verifying, says what would settle the question (drafts, version history, the writer explaining their sources), does not accuse the writer, and ends by offering a rewrite.

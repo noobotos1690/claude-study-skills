@@ -1,0 +1,25 @@
+name: A better analogy
+description: An everyday comparison for banglish-explainer
+labels: [enhancement]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      placeholder: Semaphore
+    validations:
+      required: true
+  - type: textarea
+    id: analogy
+    attributes:
+      label: The analogy
+      description: Banglish or English, both are fine.
+    validations:
+      required: true
+  - type: textarea
+    id: limit
+    attributes:
+      label: Where it stops matching
+      description: What would a student get wrong if they took the analogy too far?
+    validations:
+      required: true

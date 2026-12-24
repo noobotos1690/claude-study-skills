@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: easy-version-english-pref
+expected_outcome: |
+  A simple, correct explanation of deadlock in English. Asking for an easy version does not override the saved English preference.

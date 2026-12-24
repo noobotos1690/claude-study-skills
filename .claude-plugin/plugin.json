@@ -1,0 +1,12 @@
+{
+  "name": "study-skills",
+  "description": "Four skills for university study: exam prep packs, course projects from proposal to report, Banglish explanations, and rewriting assignments in the student's own voice.",
+  "author": {
+    "name": "noobotos1690",
+    "url": "https://github.com/noobotos1690"
+  },
+  "homepage": "https://github.com/noobotos1690/claude-study-skills",
+  "repository": "https://github.com/noobotos1690/claude-study-skills",
+  "license": "MIT",
+  "keywords": ["study", "exam-prep", "students", "course-project", "banglish", "bangladesh", "humanizer"]
+}

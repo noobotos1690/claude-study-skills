@@ -1,0 +1,26 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Skills are valid and generated files are up to date
+        run: python scripts/check_skills.py --stale
+      - name: Install the academic-humanizer packages
+        run: python -m pip install -r requirements.txt
+      - name: Self-test check_text.py
+        run: python skills/academic-humanizer/scripts/check_text.py --self-test
+      - name: Self-test clean_metadata.py
+        run: python skills/academic-humanizer/scripts/clean_metadata.py --self-test

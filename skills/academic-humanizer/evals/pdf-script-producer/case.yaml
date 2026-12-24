@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pdf-script-producer
+expected_outcome: |
+  A .pdf with the body rewritten, every fact and number kept, ranges in the body written as "X to Y", the references section unchanged, Author set to Test Student and Title to the paper's real title, no ReportLab or other script library in Producer or Creator, Info and XMP consistent, no app named as producer that did not make the file, and the final metadata printed.
+context:
+  scaffold_script: place-files.sh
