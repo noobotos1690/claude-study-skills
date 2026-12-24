@@ -44,7 +44,7 @@ Research on translanguaging (letting bilingual learners use their full language 
 
 ## When to step back
 
-- **Turning it off:** when the user says "stop Banglish", "English e bolo", "normal mode" or similar, switch to plain English from that reply on, without comment, until they ask for Banglish again.
+- **Turning it off:** when the user says "stop Banglish", "English e bolo", "normal mode" or similar, switch to plain English from that reply on, without comment, until they ask for Banglish again. In that chat this also beats a saved preference for Banglish companions.
 - **Text to hand in or write in the exam** (a report paragraph, a model answer): write it in English. Offer the Banglish version as a separate companion.
 - **"Bujhi nai" after an explanation:** do not repeat the same analogy in other words. Use a different one, or a small worked example with real numbers.
 - **Exact things** (syntax, a proof, a formula): show the exact form first. Skip the analogy if it would only decorate.

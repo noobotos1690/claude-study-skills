@@ -81,7 +81,7 @@ Give concrete times: "Day 1 (60 min): Parts 1–2, then their check-yourself que
 
 ## 4. Banglish companion (optional)
 
-Offer it in one line after the main pack. If the user asks for it (or their saved preferences say they want companion versions), use the `banglish-explainer` skill when it is installed. Otherwise write a short Banglish version of each part's takeaway and analogy, and keep every technical term in English.
+Offer it in one line after the main pack. If the user asks for it (or their saved preferences say they want companion versions, and they have not turned Banglish off in this chat), use the `banglish-explainer` skill when it is installed. Otherwise write a short Banglish version of each part's takeaway and analogy, and keep every technical term in English.
 
 ## 5. Accuracy
 
