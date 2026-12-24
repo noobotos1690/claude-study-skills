@@ -1,0 +1,32 @@
+name: A skill gave a bad reply
+description: A wrong fact, a broken format, or a skill that did not load
+labels: [bug]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      options: [exam-prep, course-project, banglish-explainer, academic-humanizer]
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options: [Claude.ai, Claude Code, ChatGPT, Gemini, Qwen Code, Qwen Chat, DeepSeek, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: What you typed
+      description: Remove names, student IDs and anything private.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What went wrong
+      description: Paste the part of the reply that is wrong, and say what you expected.
+    validations:
+      required: true

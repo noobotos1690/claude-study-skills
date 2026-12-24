@@ -20,6 +20,7 @@ How to reply:
 - `skills/<name>/` is the source of truth: `SKILL.md`, `references/`, `evals/`, and `scripts/` when a skill needs code (academic-humanizer).
 - Script packages are in `requirements.txt`. `build_platforms.py` itself needs only the standard library.
 - `dist/` and `platforms/` are generated. Never edit them by hand.
+- `.claude-plugin/` makes the repo a Claude Code plugin named `study-skills`. It has no `version` on purpose, so users get every commit on main as an update.
 - After any change in `skills/`, run `python scripts/build_platforms.py` (or `python3` on Linux), then commit everything, including the regenerated files.
 
 ## Rules for editing skills
@@ -32,7 +33,9 @@ How to reply:
 
 ## Checks before committing
 
-1. `python scripts/build_platforms.py` runs without errors.
-2. Every `SKILL.md` starts with `---`, has `name` and `description`, and `name` matches its folder.
+GitHub Actions runs 1 and 4 on every pull request.
+
+1. `python scripts/check_skills.py --stale` prints `OK`. It checks the frontmatter, length and test cases, and rebuilds `dist/` and `platforms/`. If it says a file was out of date, run it again and commit the result.
+2. New test cases have one checkable thing per grader file, not a summary of the whole expected result.
 3. README install steps still match what is in `dist/` and `platforms/`.
 4. If you changed academic-humanizer scripts, both self-tests pass: `python skills/academic-humanizer/scripts/check_text.py --self-test` and `python skills/academic-humanizer/scripts/clean_metadata.py --self-test`.
