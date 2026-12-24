@@ -138,6 +138,25 @@ End with a short report, in this order:
 7. One line offering the detector feedback step.
 8. One line offering a short Banglish summary of what changed. If the user wants it, use the banglish-explainer skill when it is installed. Otherwise write 4 to 6 lines of Roman-letter Banglish that keep technical terms in English.
 
+## Weak and strong rewrites
+
+**A sentence with facts in it.** Original: "Furthermore, our survey of 50 students showcases a pivotal demand for affordable snacks, as 31 chose price first."
+
+- Weak: "Our survey highlights a key need for cheap snacks." The stock words were swapped for similar ones, and the 50 and the 31 are gone.
+- Strong: "We surveyed 50 students, and 31 of them chose price first. They want snacks they can afford."
+
+**A gap in the draft.** Original: "The pack will cost Tk [insert price]."
+
+- Weak: "The pack will cost Tk 30." The price is invented.
+- Strong: "The pack will cost Tk `[__]`." The placeholder is highlighted and listed in the report.
+
+## When to step back
+
+- **Only a few pasted sentences**: return the rewritten sentences. Skip the metadata step and the full report, and mention only placeholders or a fact that looked wrong.
+- **The text already reads like the student**: change the few lines that need it and say that the rest was left alone. A small edit is a good result.
+- **The course or journal has its own style guide**: it beats the dash, hyphen and contraction rules in section 2. Tell the user which `check_text.py` failures come from following it.
+- **The user asks for one thing only** (fix the metadata, fix the headings): do that and leave the wording as it is.
+
 ## What not to do
 
 - Do not change meaning, add claims, or drop a fact, number, date or citation. If a sentence cannot be fixed without new information, use `[__]`.
