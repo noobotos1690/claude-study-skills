@@ -1,0 +1,16 @@
+{
+  "name": "claude-study-skills",
+  "description": "Study skills for university students: exam prep, course projects, Banglish explanations and assignment rewriting.",
+  "owner": {
+    "name": "noobotos1690",
+    "url": "https://github.com/noobotos1690"
+  },
+  "plugins": [
+    {
+      "name": "study-skills",
+      "source": "./",
+      "description": "exam-prep, course-project, banglish-explainer and academic-humanizer in one plugin.",
+      "category": "education"
+    }
+  ]
+}
